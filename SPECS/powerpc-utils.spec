@@ -1,6 +1,6 @@
 Name:           powerpc-utils
-Version:        1.2.18
-Release:        9%{?dist}
+Version:        1.2.24
+Release:        7%{?dist}
 Summary:        Utilities for PowerPC platforms
 Group:          System Environment/Base
 License:        CPL
@@ -10,21 +10,13 @@ Source0:        http://prdownloads.sourceforge.net/%{name}/%{name}-%{version}.ta
 Source1:        nvsetenv
 
 # This hack is needed only for platforms with autoconf < 2.63
-Patch0:		powerpc-utils-autoconf.patch
-Patch1:		powerpc-utils-1.2.15-man.patch
-Patch2:		powerpc-utils-update-fw-entitlement-message-terminology.patch
-Patch3:		powerpc-utils-attr-packed.patch
-Patch4:		powerpc-utils-ofpathname.patch
-Patch5:		powerpc-utils-snap-cmd-get-hung.patch
-Patch6:		powerpc-utils-ebusy_check.patch
-Patch7:		powerpc-utils-cap_retval.patch
-Patch8:		powerpc-utils-drmgr-add-all-device-nodes.patch
-Patch9:		powerpc-utils-P8_sysident.patch
-Patch10:	powerpc-utils-expired-key-message.patch
-Patch11:	powerpc-utils-LPM-migration.patch
-Patch12:	powerpc-utils-valid_platform.patch
+Patch0:         powerpc-utils-autoconf.patch
+Patch1:         powerpc-utils-1.2.15-man.patch
 
-ExclusiveArch:  ppc ppc64
+# BZ# 1170856
+Patch2:         fix-broken-memory-support-for-little-en.patch 
+
+ExclusiveArch:  ppc64 ppc64le
 
 # This is done before release of F12
 Obsoletes:      powerpc-utils-papr < 1.1.6-3
@@ -33,6 +25,7 @@ Provides:       powerpc-utils-papr = 1.1.6-3
 # should be fixed - libservicelog is not right name
 Requires:       libservicelog bc which
 Requires:       powerpc-utils-python
+Requires:       perl(Data::Dumper)
 BuildRequires:  zlib-devel doxygen automake librtas-devel libservicelog-devel >= 1.0.1-2
 
 
@@ -48,18 +41,8 @@ Utilities for PowerPC platforms.
 %patch0 -p1 -b .aconf
 %endif
 %patch1 -p1 -b .man
-%patch2 -p1 -b .term
-%patch3 -p1 -b .pkd
-%patch4 -p1 -b .ofp
-%patch5 -p1 -b .snp
-%patch6 -p1 -b .ebusy
-%patch7 -p1 -b .capret
-%patch8 -p1 -b .alldev
-%patch9 -p1 -b .P8
-%patch10 -p1 -b .1071555
-%patch11 -p1 -b .1074629
-%patch12 -p1 -b .1074635
 
+%patch2 -p1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -87,7 +70,8 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %files
 %{_sbindir}/nvsetenv
 %{_sbindir}/nvram
-%{_sbindir}/snap
+#deprecated, use sosreport instead
+%exclude %{_sbindir}/snap
 %{_sbindir}/bootlist
 %{_sbindir}/ofpathname
 %{_sbindir}/ppc64_cpu
@@ -95,7 +79,7 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_sbindir}/lsprop
 %{_mandir}/man8/nvram.8*
 %{_mandir}/man8/nvsetenv.8*
-%{_mandir}/man8/snap.8*
+%exclude %{_mandir}/man8/snap.8*
 %{_mandir}/man8/bootlist.8*
 %{_mandir}/man8/ofpathname.8*
 
@@ -115,6 +99,8 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_sbindir}/ls-veth
 %{_sbindir}/ls-vscsi
 %{_sbindir}/lparstat
+%{_sbindir}/pseries_platform
+%{_sbindir}/update_flash_nv
 
 %{_bindir}/amsstat
 %{_mandir}/man8/update_flash.8*
@@ -142,6 +128,49 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 
 %changelog
+* Thu Jan 08 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.24-7
+- Related: #1179263 - reverted changes related to this bug
+
+* Tue Jan 06 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.24-6
+- Related: #1179263 - fixed file permissions
+
+* Tue Jan 06 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.24-5
+- Resolves: #1179263 - RHEL 7.1-LE LPAR: ppc64_cpu --threads-per-core gives wrong data when --smt value set
+
+* Fri Jan 02 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.24-4
+- Resolves: #1175812 - powerpc-utils: rtas_dump showing some unwanted character
+
+* Tue Dec 09 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.24-3
+- Resolves: #1172087 - snap fails
+- snap removed, sosreport should be used instead
+
+* Fri Dec 05 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.24-2
+- Resolves: #1170856 - Could not gather LMB information when doing Mem DLPAR on RHEL7.1 Alpha LE (powerpc-utils)
+
+* Thu Nov 27 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.24-1
+- Resolves: #1167865 - CPU/Mem DLPAR failed on both RHEL7.1 Alpha BE and LE
+- Rebase to 1.2.24
+
+* Fri Nov 14 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.23-2
+- Resolves: #1164147 - CVE-2014-4040 powerpc-utils: snap creates archives with fstab and yaboot.conf which may expose certain passwords [rhel-7.1]
+
+* Mon Nov 10 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.23-1
+- Resolves: #1161552 - powerpc-utils package update for RHEL7.1 Beta
+
+* Tue Oct 14 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.22-2
+- Resolves: #1152313 - STC820:Brazos:JMET:lisafp1:lisap05:RHEL7 Hung/Crashed while running htx ...
+
+* Thu Sep 04 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.22-1
+- Related: #1088539 - [7.1 FEAT] powerpc-utils package update - ppc64
+- Rebase to 1.2.22
+
+* Mon Aug 25 2014 Jakub Čajka <jcajka@redhat.com> - 1.2.21-1
+- Resolves: #1088539 - [7.1 FEAT] powerpc-utils package update - ppc64
+- Resolves: #1083221 - Validation Failure with Linux partitions - Inactive RMC ...
+- Resolves: #1079246 - powerpc-utils: lsdevinfo does not handle path of device on full system lpar.
+- Resolves: #1083791 - powerpc-utils: add support for hotplug of qemu pci virtio devices
+- Resolves: #1124006 - powerpc-utils needs ppc64le added to ExclusiveArch
+
 * Wed Mar 12 2014 Karsten Hopp <karsten@redhat.com> 1.2.18-9
 - fix parsing of the value supplied for the -s option
 - Resolves: #1074629
