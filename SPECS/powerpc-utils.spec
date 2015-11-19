@@ -1,6 +1,6 @@
 Name:           powerpc-utils
-Version:        1.2.24
-Release:        7%{?dist}
+Version:        1.2.26
+Release:        2%{?dist}
 Summary:        Utilities for PowerPC platforms
 Group:          System Environment/Base
 License:        CPL
@@ -13,8 +13,9 @@ Source1:        nvsetenv
 Patch0:         powerpc-utils-autoconf.patch
 Patch1:         powerpc-utils-1.2.15-man.patch
 
-# BZ# 1170856
-Patch2:         fix-broken-memory-support-for-little-en.patch 
+#Resolves: #1260285
+Patch2:         combine_init_examine.patch
+Patch3:         malloc_cc_workarea.patch
 
 ExclusiveArch:  ppc64 ppc64le
 
@@ -41,8 +42,8 @@ Utilities for PowerPC platforms.
 %patch0 -p1 -b .aconf
 %endif
 %patch1 -p1 -b .man
-
-%patch2 -p1
+%patch2 -p1 -b .init
+%patch3 -p1 -b .malloc
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -128,6 +129,18 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 
 %changelog
+* Tue Sep 08 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.26-2
+- Resolves: #1260285 - chhwres command hungs when creating VNIC adapter on RHEL7.1 LE partition (powerpc-utils)
+
+* Thu Jun 25 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.26-1
+- Resolves: #1182040 - [7.2 FEAT] powerpc-utils package update - ppc64/ppc64le
+
+* Fri Jun 19 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.25-1
+- Resolves: #1182040 - [7.2 FEAT] powerpc-utils package update - ppc64/ppc64le
+- Resolves: #1199348 - After migration of RHEL7.1 Little Endian lpar, RMC connection on HMC will be lost (LPM)
+- Resolves: #1207823 - drmgr -R flag is not working (powerpc-utils)
+
+
 * Thu Jan 08 2015 Jakub Čajka <jcajka@redhat.com> - 1.2.24-7
 - Related: #1179263 - reverted changes related to this bug
 
