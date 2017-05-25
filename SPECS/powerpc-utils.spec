@@ -15,6 +15,7 @@ Patch1:         powerpc-utils-1.2.15-man.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1366512
 Patch2:         powerpc-utils-lparstat-segfault.patch
 Patch3:         powerpc-utils-lparstat-whitespace.patch
+Patch4:         powerpc-utils-lparstat-negative.patch
 
 ExclusiveArch:  ppc64 ppc64le
 
@@ -43,6 +44,7 @@ Utilities for PowerPC platforms.
 %patch1 -p1 -b .man
 %patch2 -p1 -b .segfault
 %patch3 -p1 -b .whitespace
+%patch4 -p1 -b .negative
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -133,6 +135,9 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 
 %changelog
+* Wed Apr 12 2017 Rafael Fonseca <rdossant@redhat.com> - 1.3.2-2
+- Resolves: #1440238 - lparstat outputs negatives values
+
 * Tue Aug 30 2016 Rafael Fonseca <rdossant@redhat.com> - 1.3.2-2
 - Resolves: #1366512 - lparstat segfault if 'SPU' line in /proc/interrupts is
   too long
