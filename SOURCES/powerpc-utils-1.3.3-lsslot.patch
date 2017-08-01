@@ -1,0 +1,29 @@
+From 27e8d5b8218bc8c8c772080b0d99691bd31d4f0f Mon Sep 17 00:00:00 2001
+From: Chandni Verma <chandni@linux.vnet.ibm.com>
+Date: Thu, 1 Jun 2017 19:07:13 +0530
+Subject: [PATCH] lsslot: Rectify usr_drc_name check
+
+This incorrect check refrains lsslot from displaying the slot information.
+
+Fixes: e82fb588f573 (lsslot: replace struct options member s_name with usr_drc_name)
+Signed-off-by: Chandni Verma <chandni@linux.vnet.ibm.com>
+Signed-off-by: Nathan Fontenot <nfont@linux.vnet.ibm.com>
+[tyreld: added fixes tag]
+Signed-off-by: Tyrel Datwyler <tyreld@linux.vnet.ibm.com>
+---
+ src/drmgr/lsslot.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/drmgr/lsslot.c b/src/drmgr/lsslot.c
+index 81afbee..878ca69 100644
+--- a/src/drmgr/lsslot.c
++++ b/src/drmgr/lsslot.c
+@@ -584,7 +584,7 @@ int lsslot_chrp_pci(void)
+ 		if (! node->is_owned || node->skip)
+ 			continue;
+ 		
+-		if (!usr_drc_name) {
++		if (usr_drc_name) {
+ 			if (cmp_drcname(node->drc_name, usr_drc_name))
+ 				insert_print_node(node);
+ 		}

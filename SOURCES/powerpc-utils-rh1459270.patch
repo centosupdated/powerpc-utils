@@ -1,0 +1,33 @@
+Subject: [PATCH] drmgr: Correct drc type checking in check_kmods()
+To: powerpc-utils-devel@googlegroups.com
+From: Nathan Fontenot <nf...@linux.vnet.ibm.com>
+Date: Tue, 06 Jun 2017 12:12:22 -0400
+
+Fixes: f9986ac43011 ("drmgr: Move options.ctype to global usr_drc_type")
+
+When the conversion to using the global usr_drc_type was
+made the logic checking for whic drc types we need to check
+the rpadlpar_io kernbel module for was broken. This corrects
+the check.
+
+Signed-off-by: Nathan Fontenot <nf...@linux.vnet.ibm.com>
+---
+ src/drmgr/common.c |    4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/drmgr/common.c b/src/drmgr/common.c
+index 10d4ac9..74ebce2 100644
+--- a/src/drmgr/common.c
++++ b/src/drmgr/common.c
+@@ -113,8 +113,8 @@ static int check_kmods(void)
+ 	int rc;
+ 
+ 	/* We only need to do this for PHB/SLOT/PCI operations */
+-	if (usr_drc_type == DRC_TYPE_PCI || usr_drc_type == DRC_TYPE_PHB ||
+-	    usr_drc_type == DRC_TYPE_SLOT)
++	if (usr_drc_type != DRC_TYPE_PCI && usr_drc_type != DRC_TYPE_PHB &&
++	    usr_drc_type != DRC_TYPE_SLOT)
+ 		return 0;
+ 
+ 	/* We don't use rpadlar_io/rpaphp for PCI operations run with the
+

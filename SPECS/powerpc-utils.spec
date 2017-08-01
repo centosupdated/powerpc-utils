@@ -1,6 +1,6 @@
 Name:           powerpc-utils
-Version:        1.3.2
-Release:        2%{?dist}
+Version:        1.3.3
+Release:        4%{?dist}
 Summary:        Utilities for PowerPC platforms
 Group:          System Environment/Base
 License:        GPLv2
@@ -12,10 +12,12 @@ Source1:        nvsetenv
 # This hack is needed only for platforms with autoconf < 2.63
 Patch0:         powerpc-utils-autoconf.patch
 Patch1:         powerpc-utils-1.2.15-man.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1366512
-Patch2:         powerpc-utils-lparstat-segfault.patch
-Patch3:         powerpc-utils-lparstat-whitespace.patch
-Patch4:         powerpc-utils-lparstat-negative.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1457885
+# https://github.com/ibm-power-utilities/powerpc-utils/commit/27e8d5b8218bc8c8c772080b0d99691bd31d4f0f
+Patch2:         powerpc-utils-1.3.3-lsslot.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1459270
+# https://groups.google.com/forum/#!topic/powerpc-utils-devel/hJfUb5wYPsE
+Patch3:         powerpc-utils-rh1459270.patch
 
 ExclusiveArch:  ppc64 ppc64le
 
@@ -42,9 +44,8 @@ Utilities for PowerPC platforms.
 %patch0 -p1 -b .aconf
 %endif
 %patch1 -p1 -b .man
-%patch2 -p1 -b .segfault
-%patch3 -p1 -b .whitespace
-%patch4 -p1 -b .negative
+%patch2 -p1 -b .lsslot
+%patch3 -p1 -b .drmgr
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -135,8 +136,17 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 
 %changelog
-* Wed Apr 12 2017 Rafael Fonseca <rdossant@redhat.com> - 1.3.2-2
-- Resolves: #1440238 - lparstat outputs negatives values
+* Wed Jun 07 2017 Dan Horák <dhorak@redhat.com> - 1.3.3-4
+- Resolves: #1459270 - mkvterm calls fail with "DLPAR slot operations are not supported"
+
+* Fri Jun 02 2017 Dan Horák <dhorak@redhat.com> - 1.3.3-3
+- Resolves: #1457885 - lsslot doesn't display the slot information
+
+* Tue Mar 21 2017 Sinny Kumari <skumari@redhat.com> - 1.3.3-2
+- Related: #1380656 - Rebuild due to soname change in librtas package
+
+* Mon Jan 23 2017 Rafael Fonseca <rdossant@redhat.com> - 1.3.3-1
+- Resolves: #1380648 - Update to 1.3.3
 
 * Tue Aug 30 2016 Rafael Fonseca <rdossant@redhat.com> - 1.3.2-2
 - Resolves: #1366512 - lparstat segfault if 'SPU' line in /proc/interrupts is
