@@ -1,6 +1,6 @@
 Name:           powerpc-utils
-Version:        1.3.3
-Release:        4%{?dist}
+Version:        1.3.4
+Release:        3%{?dist}
 Summary:        Utilities for PowerPC platforms
 Group:          System Environment/Base
 License:        GPLv2
@@ -12,12 +12,8 @@ Source1:        nvsetenv
 # This hack is needed only for platforms with autoconf < 2.63
 Patch0:         powerpc-utils-autoconf.patch
 Patch1:         powerpc-utils-1.2.15-man.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1457885
-# https://github.com/ibm-power-utilities/powerpc-utils/commit/27e8d5b8218bc8c8c772080b0d99691bd31d4f0f
-Patch2:         powerpc-utils-1.3.3-lsslot.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1459270
-# https://groups.google.com/forum/#!topic/powerpc-utils-devel/hJfUb5wYPsE
-Patch3:         powerpc-utils-rh1459270.patch
+# add missing man pages: update_flash_nv, pseries_platform
+Patch2:         powerpc-utils-1.3.4-update_flash_nv_pseries_platform_man.patch
 
 ExclusiveArch:  ppc64 ppc64le
 
@@ -44,8 +40,7 @@ Utilities for PowerPC platforms.
 %patch0 -p1 -b .aconf
 %endif
 %patch1 -p1 -b .man
-%patch2 -p1 -b .lsslot
-%patch3 -p1 -b .drmgr
+%patch2 -p1 -b .man1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -110,6 +105,7 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 %{_bindir}/amsstat
 %{_mandir}/man8/update_flash.8*
+%{_mandir}/man8/update_flash_nv.8*
 %{_mandir}/man8/activate_firmware.8*
 %{_mandir}/man8/set_poweron_time.8*
 %{_mandir}/man8/rtas_ibm_get_vpd.8*
@@ -132,10 +128,22 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man8/ls-vscsi.8*
 %{_mandir}/man8/errinjct.8*
 %{_mandir}/man8/rtas_dbg.8*
+%{_mandir}/man8/pseries_platform.8*
+
 %doc README COPYING Changelog
 
 
 %changelog
+* Fri Sep 15 2017 Than Ngo <than@redhat.com> - 1.3.4-3
+- Related: #1478871 - correct bugzilla number in changelog
+
+* Fri Sep 15 2017 Than Ngo <than@redhat.com> - 1.3.4-2
+- Related: #1457408 - add missing man pages
+
+* Thu Sep 14 2017 Than Ngo <than@redhat.com> - 1.3.4-1
+- Resolves: #1457408 - Update to 1.3.4
+- Resolves: #1478871 - "lsslot -c mem" fails with segmentation fault
+
 * Wed Jun 07 2017 Dan Horák <dhorak@redhat.com> - 1.3.3-4
 - Resolves: #1459270 - mkvterm calls fail with "DLPAR slot operations are not supported"
 
