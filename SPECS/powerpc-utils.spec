@@ -1,6 +1,6 @@
 Name:           powerpc-utils
 Version:        1.3.4
-Release:        3%{?dist}
+Release:        7%{?dist}
 Summary:        Utilities for PowerPC platforms
 Group:          System Environment/Base
 License:        GPLv2
@@ -14,7 +14,14 @@ Patch0:         powerpc-utils-autoconf.patch
 Patch1:         powerpc-utils-1.2.15-man.patch
 # add missing man pages: update_flash_nv, pseries_platform
 Patch2:         powerpc-utils-1.3.4-update_flash_nv_pseries_platform_man.patch
-
+# bz#1540067 load rpadlpar_io on -C as well
+Patch3:         powerpc-utils-1.3.4-load_rpadlpar_io.patch
+# bz#1592429 Device nvme0 listed as "Unknown slot type" from lsslot - FW b0502a_1817.920
+Patch4:         powerpc-utils-35d01313b5d03069bf8cabbcdfe39944da4ae65c.patch
+# bz#1596121, POWER9/P9 ZZ DD2.2 machine frequency varies during workload 
+Patch5:         powerpc-utils-149c7022a56e0ffb5fe27681f574d46860323e3c.patch
+# bz#1628907, ppc64_cpu tool got aborted while reading frequency
+Patch6:         powerpc-utils-fac783d18d61af232b957af259a15ed231f6869b.patch
 ExclusiveArch:  ppc64 ppc64le
 
 # This is done before release of F12
@@ -41,6 +48,10 @@ Utilities for PowerPC platforms.
 %endif
 %patch1 -p1 -b .man
 %patch2 -p1 -b .man1
+%patch3 -p1 -b .load_rpadlpar_io
+%patch4 -p1 -b .1592429
+%patch5 -p1
+%patch6 -p1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -134,6 +145,18 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 
 %changelog
+* Mon Sep 17 2018 Than Ngo <than@redhat.com> - 1.3.4-7
+- Resolves: bz#1628907, ppc64_cpu tool got aborted while reading frequency
+
+* Fri Jun 29 2018 Than Ngo <than@redhat.com> - 1.3.4-6
+- Resolves: bz#1596121 - POWER9/P9 ZZ DD2.2 machine frequency varies during workload
+
+* Thu Jun 21 2018 Than Ngo <than@redhat.com> - 1.3.4-5
+- Resolves: #1592429 - device nvme0 listed as "Unknown slot type" from lsslot"
+
+* Tue Jun 05 2018 Than Ngo <than@redhat.com> - 1.3.4-4
+- Resolves: #1540067 - load rpadlpar_io on -C as well
+
 * Fri Sep 15 2017 Than Ngo <than@redhat.com> - 1.3.4-3
 - Related: #1478871 - correct bugzilla number in changelog
 
