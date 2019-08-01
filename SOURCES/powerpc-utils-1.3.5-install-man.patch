@@ -1,0 +1,14 @@
+diff -up powerpc-utils-1.3.5/Makefile.am.me powerpc-utils-1.3.5/Makefile.am
+--- powerpc-utils-1.3.5/Makefile.am.me	2018-11-30 16:51:45.760141937 +0100
++++ powerpc-utils-1.3.5/Makefile.am	2018-11-30 17:09:07.396294356 +0100
+@@ -52,7 +52,9 @@ man_MANS = \
+ 	man/drmgr.8 \
+ 	man/ls-veth.8 \
+ 	man/nvsetenv.8 \
+-	man/ls-vscsi.8
++	man/ls-vscsi.8 \
++	man/pseries_platform.8 \
++	man/update_flash_nv.8
+ 
+ EXTRA_DIST += $(bin_SCRIPTS) $(sbin_SCRIPTS) $(man_MANS)
+ 
