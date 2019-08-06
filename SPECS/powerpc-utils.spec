@@ -1,6 +1,6 @@
 Name:           powerpc-utils
 Version:        1.3.4
-Release:        7%{?dist}
+Release:        10%{?dist}
 Summary:        Utilities for PowerPC platforms
 Group:          System Environment/Base
 License:        GPLv2
@@ -12,16 +12,40 @@ Source1:        nvsetenv
 # This hack is needed only for platforms with autoconf < 2.63
 Patch0:         powerpc-utils-autoconf.patch
 Patch1:         powerpc-utils-1.2.15-man.patch
+
 # add missing man pages: update_flash_nv, pseries_platform
 Patch2:         powerpc-utils-1.3.4-update_flash_nv_pseries_platform_man.patch
+
 # bz#1540067 load rpadlpar_io on -C as well
 Patch3:         powerpc-utils-1.3.4-load_rpadlpar_io.patch
+
 # bz#1592429 Device nvme0 listed as "Unknown slot type" from lsslot - FW b0502a_1817.920
 Patch4:         powerpc-utils-35d01313b5d03069bf8cabbcdfe39944da4ae65c.patch
+
 # bz#1596121, POWER9/P9 ZZ DD2.2 machine frequency varies during workload 
 Patch5:         powerpc-utils-149c7022a56e0ffb5fe27681f574d46860323e3c.patch
+
 # bz#1628907, ppc64_cpu tool got aborted while reading frequency
 Patch6:         powerpc-utils-fac783d18d61af232b957af259a15ed231f6869b.patch
+
+# bz#1630295, bootlist errors
+Patch7:         powerpc-utils-c3f583a9f62ee33080523c2d1d076fdf8d5520e7
+
+# bz#1710217, lparstat and update_flash fixes
+Patch8:         powerpc-utils-7fb22cb5.patch
+Patch9:         powerpc-utils-081e7ac9.patch
+Patch10:        powerpc-utils-7790c5ae.patch
+Patch11:        powerpc-utils-d1576f88.patch
+Patch12:        powerpc-utils-7be598c7.patch
+Patch13:        powerpc-utils-01c9cbcf.patch
+Patch14:        powerpc-utils-f567bdb8.patch
+Patch15:        powerpc-utils-b5fea40a.patch
+Patch16:        powerpc-utils-bc928b06.patch
+Patch17:        powerpc-utils-8b7978b1.patch
+Patch18:        powerpc-utils-1d414737.patch
+# fails getting topology for Broadcom Houston adapter doing DLPAR
+Patch19:        powerpc-utils-dd6da6b329bac2743d1c80b5556b494c923c11ad.patch
+
 ExclusiveArch:  ppc64 ppc64le
 
 # This is done before release of F12
@@ -52,6 +76,19 @@ Utilities for PowerPC platforms.
 %patch4 -p1 -b .1592429
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -145,6 +182,16 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 
 %changelog
+* Tue Jun 04 2019 Than Ngo <than@redhat.com> - 1.3.4-10
+- Resolves: #1716888 - fails getting topology for Broadcom Houston adapter doing DLPAR
+
+* Wed May 15 2019 Than Ngo <than@redhat.com> - 1.3.4-9
+- Resolves: #1710217 - lparstat and update_flash fixes
+
+* Fri Nov 30 2018 Than Ngo <than@redhat.com> - 1.3.4-8
+- Resolves: #1630295, bootlist errors
+- Resolves: #1625107, display logical name using bootlist -o option
+
 * Mon Sep 17 2018 Than Ngo <than@redhat.com> - 1.3.4-7
 - Resolves: bz#1628907, ppc64_cpu tool got aborted while reading frequency
 
