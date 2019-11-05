@@ -1,0 +1,19 @@
+diff -up powerpc-utils-1.3.5/man/update_flash_nv.8.me powerpc-utils-1.3.5/man/update_flash_nv.8
+--- powerpc-utils-1.3.5/man/update_flash_nv.8.me	2018-11-29 16:49:51.344987106 +0100
++++ powerpc-utils-1.3.5/man/update_flash_nv.8	2018-11-29 16:49:42.589961458 +0100
+@@ -0,0 +1,15 @@
++.\"
++.\" Copyright (C) 2015 International Business Machines
++.\"
++.TH pseries_platform 8 "September 2015" Linux "Linux on Power Service Tools"
++.SH NAME
++update_flash_nv \- is a simple wrapper script (update_flash) to pass the image.
++.SH SYNOPSIS
++.B /usr/bin/update_flash_nv
++
++.SH DESCRIPTION
++The \fIupdate_flash_nv\fR tool is simple wrapper script (update_flash) to pass the image.
++
++.SH SEE ALSO
++update_flash(8).
++
