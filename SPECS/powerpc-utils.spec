@@ -1,6 +1,6 @@
 Name:           powerpc-utils
 Version:        1.3.6
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        Utilities for PowerPC platforms
 
 Group:          System Environment/Base
@@ -39,6 +39,8 @@ Patch10:        powerpc-utils-1d4147370a148b3a2ebadcf02abd4a6c9a763e6d.patch
 Patch11:        powerpc-utils-dd6da6b329bac2743d1c80b5556b494c923c11ad.patch
 Patch12:        0001-powerpc-utils-Suppress-errors-reading-kern.v2.patch
 Patch13:        powerpc-utils-ea4db66e941720313af2c6b1afb32a74f3e360f4.patch
+Patch14:        0001-update_flash-Fix-warning.patch
+Patch15:        powerpc-utils-b0586b5938e9d371e55671422b2f0a5d2cd10c54.patch
 
 %description
 Utilities for PowerPC platforms.
@@ -82,6 +84,8 @@ Core utilities for PowerPC platforms.
 %patch11 -p1
 %patch12 -p1
 %patch13 -p1
+%patch14 -p1
+%patch15 -p1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -116,7 +120,6 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_bindir}/amsstat
 %{_sbindir}/activate_firmware
 %{_sbindir}/bootlist
-%{_sbindir}/drmgr
 %{_sbindir}/errinjct
 %{_sbindir}/hvcsadmin
 %{_sbindir}/lparstat
@@ -147,7 +150,6 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man5/lparcfg.5*
 %{_mandir}/man8/activate_firmware.8*
 %{_mandir}/man8/bootlist.8*
-%{_mandir}/man8/drmgr.8*
 %{_mandir}/man8/errinjct.8*
 %{_mandir}/man8/hvcsadmin.8*
 %{_mandir}/man8/lparstat.8*
@@ -177,12 +179,17 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_sbindir}/nvram
 %{_sbindir}/ofpathname
 %{_sbindir}/pseries_platform
-
+%{_sbindir}/drmgr
 %{_mandir}/man8/nvram.8*
 %{_mandir}/man8/ofpathname.8*
-
+%{_mandir}/man8/drmgr.8*
 
 %changelog
+* Wed Mar 25 2020 Than Ngo <than@redhat.com> - 1.3.6-6
+- Resolves: #1819566 - move drmgr in core to avoid pulling in Perl
+- Resolves: #1806870 - ignored null byte in input 
+- Resolves: #1779197 - enable support for ibm,drc-info property
+
 * Wed Dec 04 2019 Than Ngo <than@redhat.com> - 1.3.6-5
 - Resolves: #1779257, Safe bootlist update
 
