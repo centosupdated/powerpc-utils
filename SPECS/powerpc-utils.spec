@@ -1,6 +1,6 @@
 Name:           powerpc-utils
 Version:        1.3.6
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Utilities for PowerPC platforms
 
 Group:          System Environment/Base
@@ -38,6 +38,7 @@ Patch10:        powerpc-utils-1d4147370a148b3a2ebadcf02abd4a6c9a763e6d.patch
 # Improve handling of errors from subsidiary scripts
 Patch11:        powerpc-utils-dd6da6b329bac2743d1c80b5556b494c923c11ad.patch
 Patch12:        0001-powerpc-utils-Suppress-errors-reading-kern.v2.patch
+Patch13:        powerpc-utils-ea4db66e941720313af2c6b1afb32a74f3e360f4.patch
 
 %description
 Utilities for PowerPC platforms.
@@ -80,6 +81,7 @@ Core utilities for PowerPC platforms.
 %patch10 -p1
 %patch11 -p1
 %patch12 -p1
+%patch13 -p1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -181,6 +183,9 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
 
 %changelog
+* Wed Dec 04 2019 Than Ngo <than@redhat.com> - 1.3.6-5
+- Resolves: #1779257, Safe bootlist update
+
 * Wed Jul 24 2019 Than Ngo <than@redhat.com> - 1.3.6-4
 - Resolves: #1719372 - wrong disk gets booted after installation
 
