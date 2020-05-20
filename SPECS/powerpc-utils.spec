@@ -1,12 +1,12 @@
 Name:           powerpc-utils
 Version:        1.3.4
-Release:        10%{?dist}
+Release:        14%{?dist}
 Summary:        Utilities for PowerPC platforms
 Group:          System Environment/Base
 License:        GPLv2
-URL:            https://github.com/nfont/%{name}/
+URL:            https://github.com/ibm-power-utilities/%{name}
 
-Source0:        https://github.com/nfont/%{name}/archive/v%{version}.tar.gz
+Source0:        https://github.com/ibm-power-utilities/%{name}/archive/v%{version}.tar.gz
 Source1:        nvsetenv
 
 # This hack is needed only for platforms with autoconf < 2.63
@@ -45,6 +45,8 @@ Patch17:        powerpc-utils-8b7978b1.patch
 Patch18:        powerpc-utils-1d414737.patch
 # fails getting topology for Broadcom Houston adapter doing DLPAR
 Patch19:        powerpc-utils-dd6da6b329bac2743d1c80b5556b494c923c11ad.patch
+# bz#1379907, systemd to set default system SMT mode
+Patch20:        powerpc-utils-1.3.4-systemd.patch
 
 ExclusiveArch:  ppc64 ppc64le
 
@@ -54,8 +56,11 @@ Provides:       powerpc-utils-papr = 1.1.6-3
 
 # should be fixed - libservicelog is not right name
 Requires:       libservicelog bc which
-Requires:       powerpc-utils-python
 Requires:       perl(Data::Dumper)
+Requires:       systemd
+Requires(post):         systemd
+Requires(preun):        systemd
+Requires(postun):       systemd
 BuildRequires:  zlib-devel doxygen automake librtas-devel >= 1.4.0 libservicelog-devel >= 1.0.1-2
 
 
@@ -89,11 +94,12 @@ Utilities for PowerPC platforms.
 %patch17 -p1
 %patch18 -p1
 %patch19 -p1
+%patch20 -p1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
 ./autogen.sh
-%configure
+%configure --with-systemd=$RPM_BUILD_ROOT%{_unitdir}
 make %{?_smp_mflags}
 
 
@@ -110,78 +116,45 @@ rm -rf $RPM_BUILD_ROOT/usr/share/doc/packages/powerpc-utils
 # remove init script and perl script. They are deprecated
 rm -rf $RPM_BUILD_ROOT/etc/init.d/ibmvscsis.sh $RPM_BUILD_ROOT/usr/sbin/vscsisadmin
 
+# deprecated, use sosreport instead
+rm -f $RPM_BUILD_ROOT%{_sbindir}/snap $RPM_BUILD_ROOT%{_mandir}/man8/snap.8*
+
 # nvsetenv is just a wrapper to nvram
 ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
+ln -s serv_config %{buildroot}%{_sbindir}/uspchrp
+ln -s serv_config.8 %{buildroot}%{_mandir}/man8/uspchrp.8
+
+%post
+%systemd_post smt_off.service
+ 
+%preun
+%systemd_preun smt_off.service
+
+%postun
+%systemd_postun_with_restart smt_off.service
 
 %files
-%{_sbindir}/nvsetenv
-%{_sbindir}/nvram
-#deprecated, use sosreport instead
-%exclude %{_sbindir}/snap
-%{_sbindir}/bootlist
-%{_sbindir}/ofpathname
-%{_sbindir}/ppc64_cpu
-%{_sbindir}/lsdevinfo
-%{_sbindir}/lsprop
-%{_mandir}/man8/nvram.8*
-%{_mandir}/man8/nvsetenv.8*
-%exclude %{_mandir}/man8/snap.8*
-%{_mandir}/man8/bootlist.8*
-%{_mandir}/man8/ofpathname.8*
-
-%{_sbindir}/update_flash
-%{_sbindir}/activate_firmware
-%{_sbindir}/set_poweron_time
-%{_sbindir}/rtas_ibm_get_vpd
-%{_sbindir}/serv_config
-%{_sbindir}/uesensor
-%{_sbindir}/hvcsadmin
-%{_sbindir}/rtas_dump
-%{_sbindir}/rtas_event_decode
-%{_sbindir}/sys_ident
-%{_sbindir}/drmgr
-%{_sbindir}/lsslot
-%{_sbindir}/ls-vdev
-%{_sbindir}/ls-veth
-%{_sbindir}/ls-vscsi
-%{_sbindir}/lparstat
-%{_sbindir}/pseries_platform
-%{_sbindir}/update_flash_nv
-%{_sbindir}/errinjct
-%{_sbindir}/rtas_dbg
-
-%{_bindir}/amsstat
-%{_mandir}/man8/update_flash.8*
-%{_mandir}/man8/update_flash_nv.8*
-%{_mandir}/man8/activate_firmware.8*
-%{_mandir}/man8/set_poweron_time.8*
-%{_mandir}/man8/rtas_ibm_get_vpd.8*
-%{_mandir}/man8/serv_config.8*
-%{_mandir}/man8/uesensor.8*
-%{_mandir}/man8/hvcsadmin.8*
-%{_mandir}/man8/rtas_dump.8*
-%{_mandir}/man8/sys_ident.8*
-%{_mandir}/man8/lparstat.8*
-%{_mandir}/man5/lparcfg.5*
-%{_mandir}/man1/amsstat.1*
-%{_mandir}/man8/lsdevinfo.8*
-%{_mandir}/man8/rtas_event_decode.8*
-%{_mandir}/man8/ls-vdev.8*
-%{_mandir}/man8/lsslot.8*
-%{_mandir}/man8/lsprop.8*
-%{_mandir}/man8/drmgr.8*
-%{_mandir}/man8/ls-veth.8*
-%{_mandir}/man8/ppc64_cpu.8*
-%{_mandir}/man8/ls-vscsi.8*
-%{_mandir}/man8/errinjct.8*
-%{_mandir}/man8/rtas_dbg.8*
-%{_mandir}/man8/pseries_platform.8*
-
-%doc README COPYING Changelog
-
+%doc README Changelog COPYING
+%{_unitdir}/smt_off.service
+%{_sbindir}/*
+%{_bindir}/*
+%{_mandir}/man*/*
 
 %changelog
+* Thu Mar 19 2020 Than Ngo <than@redhat.com> - 1.3.4-14
+- Related: #1782966 - drop Requires on powerpc-utils-python
+
+* Mon Mar 16 2020 Than Ngo <than@redhat.com> - 1.3.4-13
+- Related: #1379907, fix permissions 
+
+* Mon Mar 16 2020 Than Ngo <than@redhat.com> - 1.3.4-12
+- Related: #1379907, fix rpmdiff issue
+
+* Fri Mar 13 2020 Than Ngo <than@redhat.com> - 1.3.4-11
+- Resolves: #1379907 - Add configuration to set default system SMT mode
+- Resolves: #1782966 - drop Requires on powerpc-utils-python
+
 * Tue Jun 04 2019 Than Ngo <than@redhat.com> - 1.3.4-10
 - Resolves: #1716888 - fails getting topology for Broadcom Houston adapter doing DLPAR
 
