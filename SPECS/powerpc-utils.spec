@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.6
-Release: 9%{?dist}
+Release: 11%{?dist}
 Summary: Utilities for PowerPC platforms
 
 Group: System Environment/Base
@@ -58,6 +58,9 @@ Patch29: 0013-lparstat-Add-support-for-cpu-hotplug.patch
 Patch30: 0014-lparstat-Use-get_delta_value-helper.patch
 # ofpathname: speed up l2of_scsi()
 Patch31: powerpc-utils-ofpathname-c97fe35b5b6d767b88419fa2084a59e986ac3da0.patch
+# Update man page with -E option
+Patch32: powerpc-utils-manpage-lparstat.patch
+Patch33: powerpc-utils-1.3.6-bz#1847604.patch
 
 %description
 Utilities for PowerPC platforms.
@@ -187,6 +190,12 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Wed Jun 24 2020 Than Ngo <than@redhat.com> - 1.3.6-11
+- Resolves: #1847604, ofpathname: failed to boot
+
+* Fri Jun 19 2020 Than Ngo <than@redhat.com> - 1.3.6-10
+- Resolves: #1848839, update lparstat man page with -E option
+
 * Fri May 22 2020 Than Ngo <than@redhat.com> - 1.3.6-9
 - Resolves: #1837751, ofpathname: speed up l2of_scsi()
 
