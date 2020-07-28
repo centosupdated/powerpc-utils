@@ -1,44 +1,66 @@
-Name:           powerpc-utils
-Version:        1.3.6
-Release:        5%{?dist}
-Summary:        Utilities for PowerPC platforms
+Name: powerpc-utils
+Version: 1.3.6
+Release: 11%{?dist}
+Summary: Utilities for PowerPC platforms
 
-Group:          System Environment/Base
-License:        GPLv2
-URL:            https://github.com/ibm-power-utilities/powerpc-utils
-Source0:        https://github.com/ibm-power-utilities/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
-Source1:        nvsetenv
+Group: System Environment/Base
+License: GPLv2
+URL: https://github.com/ibm-power-utilities/powerpc-utils
+Source0: https://github.com/ibm-power-utilities/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
+Source1: nvsetenv
 
-ExclusiveArch:  ppc %{power64}
+ExclusiveArch: ppc %{power64}
 
-BuildRequires:  automake
-BuildRequires:  doxygen
-BuildRequires:  zlib-devel
-BuildRequires:  librtas-devel >= 1.4.0
-BuildRequires:  libservicelog-devel >= 1.0.1-2
-BuildRequires:  perl-generators
+BuildRequires: automake
+BuildRequires: doxygen
+BuildRequires: zlib-devel
+BuildRequires: librtas-devel >= 1.4.0
+BuildRequires: libservicelog-devel >= 1.0.1-2
+BuildRequires: perl-generators
 
-Requires:       /usr/bin/which
+Requires: which
 # rtas_dump explicit dependency
-Requires:       perl(Data::Dumper)
-Requires:       %{name}-core = %{version}-%{release}
+Requires: perl(Data::Dumper)
+Requires: %{name}-core = %{version}-%{release}
 
-Patch1:         powerpc-utils-1.2.15-man.patch
-Patch2:         powerpc-utils-1.2.27-makefile.patch
+Patch1: powerpc-utils-1.2.15-man.patch
+Patch2: powerpc-utils-1.2.27-makefile.patch
 # missing man pages: update_flash_nv, pseries_platform
-Patch3:         powerpc-utils-1.3.5-pseries_platform-man.patch
-Patch4:         powerpc-utils-1.3.5-update_flash_nv.patch
-Patch5:         powerpc-utils-1.3.5-install-man.patch
+Patch3: powerpc-utils-1.3.5-pseries_platform-man.patch
+Patch4: powerpc-utils-1.3.5-update_flash_nv.patch
+Patch5: powerpc-utils-1.3.5-install-man.patch
 # lparstat and update_flash fixes
-Patch6:         powerpc-utils-f567bdb8b2a3effdb4af06e2cf935b0350f2f881.patch
-Patch7:         powerpc-utils-b5fea40ac98d1c9a685d98c011e88180c31ca0be.patch
-Patch8:         powerpc-utils-bc928b06605371b72c7fe8ec7e81886114a9e9d4.patch
-Patch9:         powerpc-utils-8b7978b114e5df89218daa9b4b48cc0e918ba917.patch
-Patch10:        powerpc-utils-1d4147370a148b3a2ebadcf02abd4a6c9a763e6d.patch
+Patch6: powerpc-utils-f567bdb8b2a3effdb4af06e2cf935b0350f2f881.patch
+Patch7: powerpc-utils-b5fea40ac98d1c9a685d98c011e88180c31ca0be.patch
+Patch8: powerpc-utils-bc928b06605371b72c7fe8ec7e81886114a9e9d4.patch
+Patch9: powerpc-utils-8b7978b114e5df89218daa9b4b48cc0e918ba917.patch
+Patch10: powerpc-utils-1d4147370a148b3a2ebadcf02abd4a6c9a763e6d.patch
 # Improve handling of errors from subsidiary scripts
-Patch11:        powerpc-utils-dd6da6b329bac2743d1c80b5556b494c923c11ad.patch
-Patch12:        0001-powerpc-utils-Suppress-errors-reading-kern.v2.patch
-Patch13:        powerpc-utils-ea4db66e941720313af2c6b1afb32a74f3e360f4.patch
+Patch11: powerpc-utils-dd6da6b329bac2743d1c80b5556b494c923c11ad.patch
+Patch12: 0001-powerpc-utils-Suppress-errors-reading-kern.v2.patch
+Patch13: powerpc-utils-ea4db66e941720313af2c6b1afb32a74f3e360f4.patch
+Patch14: 0001-update_flash-Fix-warning.patch
+Patch15: powerpc-utils-b0586b5938e9d371e55671422b2f0a5d2cd10c54.patch
+# Track and expose idle PURR and SPURR ticks
+Patch17: 0001-common-cpu_info_helpers-library-to-capture-CPU-infor.patch
+Patch18: 0002-lparstat-Remove-ppc64_cpu-tool-dependency.patch
+Patch19: 0003-lparstat-Read-the-online-cores.patch
+Patch20: 0004-lparstat-Capture-nominal-frequency.patch
+Patch21: 0005-lparstat-Assign-file-descriptors-to-speed-up-read.patch
+Patch22: 0006-lparstat-Read-SPURR-Idle_-PURR-SPURR-values.patch
+Patch23: 0007-lparstat-Add-helper-function-to-calculate-delta.patch
+Patch24: 0008-lparstat-Derive-effective-frequency.patch
+Patch25: 0009-lparstat-Add-helper-to-calculate-scaled-timebase.patch
+Patch26: 0010-lparstat-Add-helpers-to-derive-PURR-SPURR-values.patch
+Patch27: 0011-lparstat-Move-displaying-system-configuration-detail.patch
+Patch28: 0012-lparstat-Add-switch-to-print-Scaled-metrics.patch
+Patch29: 0013-lparstat-Add-support-for-cpu-hotplug.patch
+Patch30: 0014-lparstat-Use-get_delta_value-helper.patch
+# ofpathname: speed up l2of_scsi()
+Patch31: powerpc-utils-ofpathname-c97fe35b5b6d767b88419fa2084a59e986ac3da0.patch
+# Update man page with -E option
+Patch32: powerpc-utils-manpage-lparstat.patch
+Patch33: powerpc-utils-1.3.6-bz#1847604.patch
 
 %description
 Utilities for PowerPC platforms.
@@ -67,21 +89,8 @@ Core utilities for PowerPC platforms.
 
 
 %prep
-%setup -q
+%autosetup -p1
 
-%patch1 -p1 -b .man
-%patch2 -p1 -b .makefile
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
@@ -116,7 +125,6 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_bindir}/amsstat
 %{_sbindir}/activate_firmware
 %{_sbindir}/bootlist
-%{_sbindir}/drmgr
 %{_sbindir}/errinjct
 %{_sbindir}/hvcsadmin
 %{_sbindir}/lparstat
@@ -147,7 +155,6 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man5/lparcfg.5*
 %{_mandir}/man8/activate_firmware.8*
 %{_mandir}/man8/bootlist.8*
-%{_mandir}/man8/drmgr.8*
 %{_mandir}/man8/errinjct.8*
 %{_mandir}/man8/hvcsadmin.8*
 %{_mandir}/man8/lparstat.8*
@@ -177,12 +184,32 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_sbindir}/nvram
 %{_sbindir}/ofpathname
 %{_sbindir}/pseries_platform
-
+%{_sbindir}/drmgr
 %{_mandir}/man8/nvram.8*
 %{_mandir}/man8/ofpathname.8*
-
+%{_mandir}/man8/drmgr.8*
 
 %changelog
+* Wed Jun 24 2020 Than Ngo <than@redhat.com> - 1.3.6-11
+- Resolves: #1847604, ofpathname: failed to boot
+
+* Fri Jun 19 2020 Than Ngo <than@redhat.com> - 1.3.6-10
+- Resolves: #1848839, update lparstat man page with -E option
+
+* Fri May 22 2020 Than Ngo <than@redhat.com> - 1.3.6-9
+- Resolves: #1837751, ofpathname: speed up l2of_scsi()
+
+* Fri May 15 2020 Than Ngo <than@redhat.com> - 1.3.6-8
+- Related: #1783285, update the patches V4
+
+* Wed May 13 2020 Than Ngo <than@redhat.com> - 1.3.6-7
+- Resolves: #1783285, Track and expose idle PURR and SPURR ticks
+
+* Wed Mar 25 2020 Than Ngo <than@redhat.com> - 1.3.6-6
+- Resolves: #1819566 - move drmgr in core to avoid pulling in Perl
+- Resolves: #1806870 - ignored null byte in input 
+- Resolves: #1779197 - enable support for ibm,drc-info property
+
 * Wed Dec 04 2019 Than Ngo <than@redhat.com> - 1.3.6-5
 - Resolves: #1779257, Safe bootlist update
 
