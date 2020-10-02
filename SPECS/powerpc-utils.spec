@@ -1,6 +1,6 @@
 Name: powerpc-utils
-Version: 1.3.6
-Release: 11%{?dist}
+Version: 1.3.8
+Release: 2%{?dist}
 Summary: Utilities for PowerPC platforms
 
 Group: System Environment/Base
@@ -11,56 +11,33 @@ Source1: nvsetenv
 
 ExclusiveArch: ppc %{power64}
 
+BuildRequires: gcc
+BuildRequires: make
 BuildRequires: automake
 BuildRequires: doxygen
 BuildRequires: zlib-devel
 BuildRequires: librtas-devel >= 1.4.0
 BuildRequires: libservicelog-devel >= 1.0.1-2
 BuildRequires: perl-generators
+BuildRequires: systemd
 
 Requires: which
 # rtas_dump explicit dependency
 Requires: perl(Data::Dumper)
 Requires: %{name}-core = %{version}-%{release}
+Requires(post): systemd
+Requires(preun): systemd
+Requires(postun): systemd
+Requires: kmod
+Requires: which
 
-Patch1: powerpc-utils-1.2.15-man.patch
-Patch2: powerpc-utils-1.2.27-makefile.patch
-# missing man pages: update_flash_nv, pseries_platform
+Patch1: powerpc-utils-1.3.8-man.patch
+Patch2: powerpc-utils-1.3.8-makefile.patch
 Patch3: powerpc-utils-1.3.5-pseries_platform-man.patch
 Patch4: powerpc-utils-1.3.5-update_flash_nv.patch
-Patch5: powerpc-utils-1.3.5-install-man.patch
-# lparstat and update_flash fixes
-Patch6: powerpc-utils-f567bdb8b2a3effdb4af06e2cf935b0350f2f881.patch
-Patch7: powerpc-utils-b5fea40ac98d1c9a685d98c011e88180c31ca0be.patch
-Patch8: powerpc-utils-bc928b06605371b72c7fe8ec7e81886114a9e9d4.patch
-Patch9: powerpc-utils-8b7978b114e5df89218daa9b4b48cc0e918ba917.patch
-Patch10: powerpc-utils-1d4147370a148b3a2ebadcf02abd4a6c9a763e6d.patch
-# Improve handling of errors from subsidiary scripts
-Patch11: powerpc-utils-dd6da6b329bac2743d1c80b5556b494c923c11ad.patch
-Patch12: 0001-powerpc-utils-Suppress-errors-reading-kern.v2.patch
-Patch13: powerpc-utils-ea4db66e941720313af2c6b1afb32a74f3e360f4.patch
-Patch14: 0001-update_flash-Fix-warning.patch
-Patch15: powerpc-utils-b0586b5938e9d371e55671422b2f0a5d2cd10c54.patch
-# Track and expose idle PURR and SPURR ticks
-Patch17: 0001-common-cpu_info_helpers-library-to-capture-CPU-infor.patch
-Patch18: 0002-lparstat-Remove-ppc64_cpu-tool-dependency.patch
-Patch19: 0003-lparstat-Read-the-online-cores.patch
-Patch20: 0004-lparstat-Capture-nominal-frequency.patch
-Patch21: 0005-lparstat-Assign-file-descriptors-to-speed-up-read.patch
-Patch22: 0006-lparstat-Read-SPURR-Idle_-PURR-SPURR-values.patch
-Patch23: 0007-lparstat-Add-helper-function-to-calculate-delta.patch
-Patch24: 0008-lparstat-Derive-effective-frequency.patch
-Patch25: 0009-lparstat-Add-helper-to-calculate-scaled-timebase.patch
-Patch26: 0010-lparstat-Add-helpers-to-derive-PURR-SPURR-values.patch
-Patch27: 0011-lparstat-Move-displaying-system-configuration-detail.patch
-Patch28: 0012-lparstat-Add-switch-to-print-Scaled-metrics.patch
-Patch29: 0013-lparstat-Add-support-for-cpu-hotplug.patch
-Patch30: 0014-lparstat-Use-get_delta_value-helper.patch
-# ofpathname: speed up l2of_scsi()
-Patch31: powerpc-utils-ofpathname-c97fe35b5b6d767b88419fa2084a59e986ac3da0.patch
-# Update man page with -E option
-Patch32: powerpc-utils-manpage-lparstat.patch
-Patch33: powerpc-utils-1.3.6-bz#1847604.patch
+Patch5: powerpc-utils-1.3.8-install-man.patch
+Patch6: powerpc-utils-manpage-lparstat.patch
+Patch7: powerpc-utils-1.3.8-hcnmgr.patch
 
 %description
 Utilities for PowerPC platforms.
@@ -95,7 +72,7 @@ Core utilities for PowerPC platforms.
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
 ./autogen.sh
-%configure
+%configure --with-systemd=%{_unitdir} --disable-werror
 make %{?_smp_mflags}
 
 
@@ -118,10 +95,42 @@ rm -rf $RPM_BUILD_ROOT/etc/init.d/ibmvscsis.sh $RPM_BUILD_ROOT/usr/sbin/vscsisad
 # nvsetenv is just a wrapper to nvram
 ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
+# symlink uspchrp
+ln -s serv_config %{buildroot}%{_sbindir}/uspchrp
+ln -s serv_config.8 %{buildroot}%{_mandir}/man8/uspchrp.8
+
+# deprecated, use sosreport instead
+rm -f $RPM_BUILD_ROOT%{_sbindir}/snap $RPM_BUILD_ROOT%{_mandir}/man8/snap.8*
+
+%post
+systemctl daemon-reload >/dev/null 2>&1 || :
+systemctl start hcn-init.service >/dev/null 2>&1 || :
+systemctl enable hcn-init.service >/dev/null 2>&1 || :
+# update the smt.state file with current SMT
+/usr/sbin/smtstate --save >/dev/null 2>&1 || :
+
+
+%preun
+svc=$(systemctl list-units -la | grep -Fq smtstate.service; echo $?)
+if [ "$svc" = "0" ]; then
+    systemctl stop smtstate.service >/dev/null 2>&1 || :
+    systemctl disable smtstate.service >/dev/null 2>&1 || :
+fi
+if systemctl is-enabled hcn-init.service |grep -q "enabled"; then
+        systemctl stop hcn-init.service >/dev/null 2>&1 || :
+        systemctl disable hcn-init.service >/dev/null 2>&1 || :
+fi
+
+%postun
+systemctl daemon-reload >/dev/null 2>&1 || :
 
 %files
 %doc README Changelog
-
+%dir /var/lib/powerpc-utils
+/var/lib/powerpc-utils/smt.state
+%{_unitdir}/smtstate.service
+%{_unitdir}/smt_off.service
+%{_unitdir}/hcn-init.service
 %{_bindir}/amsstat
 %{_sbindir}/activate_firmware
 %{_sbindir}/bootlist
@@ -146,11 +155,15 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_sbindir}/uesensor
 %{_sbindir}/update_flash
 %{_sbindir}/update_flash_nv
-
-# use sosreport from sos instead
-%exclude %{_sbindir}/snap
-%exclude %{_mandir}/man8/snap.8*
-
+%{_sbindir}/uspchrp
+%{_sbindir}/hcncfgdrc
+%{_sbindir}/hcnmgr
+%{_sbindir}/hcnqrydev
+%{_sbindir}/hcnrmdev
+%{_sbindir}/hcnrmhcn
+%{_sbindir}/hcnversion
+%{_sbindir}/vcpustat
+%{_sbindir}/smtstate
 %{_mandir}/man1/amsstat.1*
 %{_mandir}/man5/lparcfg.5*
 %{_mandir}/man8/activate_firmware.8*
@@ -175,12 +188,15 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man8/sys_ident.8*
 %{_mandir}/man8/uesensor.8*
 %{_mandir}/man8/update_flash.8*
-%{_mandir}/man8/update_flash_nv.8*
 %{_mandir}/man8/pseries_platform.8*
+%{_mandir}/man8/update_flash_nv.8*
+%{_mandir}/man8/uspchrp.8*
+%{_mandir}/man8/vcpustat.8.gz
+%{_mandir}/man8/smtstate.8.gz
+%{_mandir}/man8/hcnmgr.8*
 
 %files core
 %license COPYING
-
 %{_sbindir}/nvram
 %{_sbindir}/ofpathname
 %{_sbindir}/pseries_platform
@@ -190,6 +206,14 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Thu Oct 01 2020 Than Ngo <than@redhat.com> - 1.3.8-2
+- Related: #1853297, add missing hcnmgr manpage and Req on which
+
+* Thu Oct 01 2020 Than Ngo <than@redhat.com> - 1.3.8-1
+- Resolves: #1853297, rebase to 1.3.8
+- Resolves: #1802181, SR-IOV - Linux Hybrid Network Virtualization
+- Resolves: #1844421, Include vcpustat
+
 * Wed Jun 24 2020 Than Ngo <than@redhat.com> - 1.3.6-11
 - Resolves: #1847604, ofpathname: failed to boot
 
