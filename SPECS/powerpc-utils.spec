@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.8
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: Utilities for PowerPC platforms
 
 Group: System Environment/Base
@@ -38,6 +38,8 @@ Patch4: powerpc-utils-1.3.5-update_flash_nv.patch
 Patch5: powerpc-utils-1.3.8-install-man.patch
 Patch6: powerpc-utils-manpage-lparstat.patch
 Patch7: powerpc-utils-1.3.8-hcnmgr.patch
+Patch8: 0001-ofpathname-Use-NVMe-controller-physical-nsid.patch
+Patch9: 0002-sys_ident--skip-length-field-from-search.patch
 
 %description
 Utilities for PowerPC platforms.
@@ -206,6 +208,10 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Tue Oct 06 2020 Than Ngo <than@redhat.com> - 1.3.8-3
+- Resolves: #1868474, ofpathname: Use NVMe controller physical nsid
+- Resolves: #1885532, sys_ident: Skip length field from search
+
 * Thu Oct 01 2020 Than Ngo <than@redhat.com> - 1.3.8-2
 - Related: #1853297, add missing hcnmgr manpage and Req on which
 
