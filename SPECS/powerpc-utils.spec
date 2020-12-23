@@ -1,7 +1,7 @@
 Name: powerpc-utils
 Version: 1.3.8
-Release: 3%{?dist}
-Summary: Utilities for PowerPC platforms
+Release: 4%{?dist}
+Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
 License: GPLv2
@@ -21,15 +21,9 @@ BuildRequires: libservicelog-devel >= 1.0.1-2
 BuildRequires: perl-generators
 BuildRequires: systemd
 
-Requires: which
 # rtas_dump explicit dependency
 Requires: perl(Data::Dumper)
 Requires: %{name}-core = %{version}-%{release}
-Requires(post): systemd
-Requires(preun): systemd
-Requires(postun): systemd
-Requires: kmod
-Requires: which
 
 Patch1: powerpc-utils-1.3.8-man.patch
 Patch2: powerpc-utils-1.3.8-makefile.patch
@@ -40,14 +34,21 @@ Patch6: powerpc-utils-manpage-lparstat.patch
 Patch7: powerpc-utils-1.3.8-hcnmgr.patch
 Patch8: 0001-ofpathname-Use-NVMe-controller-physical-nsid.patch
 Patch9: 0002-sys_ident--skip-length-field-from-search.patch
+Patch10: powerpc-utils-1.3.8-f1ec5f04fdac3e87c3c85c2d85f79339d916e864.patch
+Patch11: powerpc-utils-1.3.8-4b2d10942e2d964ecc1fe58c9460c34993ff10be.patch
+Patch12: powerpc-utils-1.3.8-e51995667279164a6c8ce4c3ba0217fffda22d6d.patch
 
 %description
-Utilities for PowerPC platforms.
+PERL-based scripts for maintaining and servicing PowerPC systems.
 
 
 %package core
-Summary: Core utilities for PowerPC platforms
-
+Summary: Core utilities for maintaining and servicing PowerPC systems
+Requires(post): systemd
+Requires(preun): systemd
+Requires(postun): systemd
+Requires: kmod
+Requires: which
 Requires: /usr/bin/awk
 Requires: /usr/bin/basename
 Requires: /usr/bin/bc
@@ -64,7 +65,7 @@ Requires: /usr/bin/udevadm
 
 
 %description core
-Core utilities for PowerPC platforms.
+Core utilities for maintaining and servicing PowerPC systems.
 
 
 %prep
@@ -104,7 +105,7 @@ ln -s serv_config.8 %{buildroot}%{_mandir}/man8/uspchrp.8
 # deprecated, use sosreport instead
 rm -f $RPM_BUILD_ROOT%{_sbindir}/snap $RPM_BUILD_ROOT%{_mandir}/man8/snap.8*
 
-%post
+%post core
 systemctl daemon-reload >/dev/null 2>&1 || :
 systemctl start hcn-init.service >/dev/null 2>&1 || :
 systemctl enable hcn-init.service >/dev/null 2>&1 || :
@@ -112,22 +113,30 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 /usr/sbin/smtstate --save >/dev/null 2>&1 || :
 
 
-%preun
+%preun core
 svc=$(systemctl list-units -la | grep -Fq smtstate.service; echo $?)
 if [ "$svc" = "0" ]; then
     systemctl stop smtstate.service >/dev/null 2>&1 || :
     systemctl disable smtstate.service >/dev/null 2>&1 || :
 fi
 if systemctl is-enabled hcn-init.service |grep -q "enabled"; then
-        systemctl stop hcn-init.service >/dev/null 2>&1 || :
-        systemctl disable hcn-init.service >/dev/null 2>&1 || :
+    systemctl stop hcn-init.service >/dev/null 2>&1 || :
+    systemctl disable hcn-init.service >/dev/null 2>&1 || :
 fi
 
-%postun
+%postun core
 systemctl daemon-reload >/dev/null 2>&1 || :
 
 %files
+# PERL-based scripts for maintaining and servicing PowerPC systems
 %doc README Changelog
+%{_sbindir}/hvcsadmin
+%{_sbindir}/rtas_dump
+%{_mandir}/man8/hvcsadmin.8*
+%{_mandir}/man8/rtas_dump.8*
+
+%files core
+%license COPYING
 %dir /var/lib/powerpc-utils
 /var/lib/powerpc-utils/smt.state
 %{_unitdir}/smtstate.service
@@ -137,7 +146,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_sbindir}/activate_firmware
 %{_sbindir}/bootlist
 %{_sbindir}/errinjct
-%{_sbindir}/hvcsadmin
 %{_sbindir}/lparstat
 %{_sbindir}/lsdevinfo
 %{_sbindir}/lsprop
@@ -148,7 +156,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_sbindir}/nvsetenv
 %{_sbindir}/ppc64_cpu
 %{_sbindir}/rtas_dbg
-%{_sbindir}/rtas_dump
 %{_sbindir}/rtas_event_decode
 %{_sbindir}/rtas_ibm_get_vpd
 %{_sbindir}/serv_config
@@ -166,12 +173,15 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_sbindir}/hcnversion
 %{_sbindir}/vcpustat
 %{_sbindir}/smtstate
+%{_sbindir}/nvram
+%{_sbindir}/ofpathname
+%{_sbindir}/pseries_platform
+%{_sbindir}/drmgr
 %{_mandir}/man1/amsstat.1*
 %{_mandir}/man5/lparcfg.5*
 %{_mandir}/man8/activate_firmware.8*
 %{_mandir}/man8/bootlist.8*
 %{_mandir}/man8/errinjct.8*
-%{_mandir}/man8/hvcsadmin.8*
 %{_mandir}/man8/lparstat.8*
 %{_mandir}/man8/lsdevinfo.8*
 %{_mandir}/man8/lsprop.8*
@@ -182,7 +192,6 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/nvsetenv.8*
 %{_mandir}/man8/ppc64_cpu.8*
 %{_mandir}/man8/rtas_dbg.8*
-%{_mandir}/man8/rtas_dump.8*
 %{_mandir}/man8/rtas_event_decode.8*
 %{_mandir}/man8/rtas_ibm_get_vpd.8*
 %{_mandir}/man8/serv_config.8*
@@ -196,18 +205,15 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/vcpustat.8.gz
 %{_mandir}/man8/smtstate.8.gz
 %{_mandir}/man8/hcnmgr.8*
-
-%files core
-%license COPYING
-%{_sbindir}/nvram
-%{_sbindir}/ofpathname
-%{_sbindir}/pseries_platform
-%{_sbindir}/drmgr
 %{_mandir}/man8/nvram.8*
 %{_mandir}/man8/ofpathname.8*
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Mon Dec 21 2020 Than Ngo <than@redhat.com> - 1.3.8-4
+- Resolves: #1909526, additional patches to support Linux Hybrid Network Virtualization
+- Resolves: #1909135, move commands that dont depend on perl to core subpackage
+
 * Tue Oct 06 2020 Than Ngo <than@redhat.com> - 1.3.8-3
 - Resolves: #1868474, ofpathname: Use NVMe controller physical nsid
 - Resolves: #1885532, sys_ident: Skip length field from search

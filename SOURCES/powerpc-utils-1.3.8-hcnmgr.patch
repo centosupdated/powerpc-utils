@@ -37,85 +37,6 @@ diff -up powerpc-utils-1.3.8/man/hcnmgr.8.me powerpc-utils-1.3.8/man/hcnmgr.8
 +.B
 +\fB-h\fP
 +Display this help information and exit
-diff -up powerpc-utils-1.3.8/scripts/hcnmgr.me powerpc-utils-1.3.8/scripts/hcnmgr
---- powerpc-utils-1.3.8/scripts/hcnmgr.me	2020-10-01 13:03:10.839439027 +0200
-+++ powerpc-utils-1.3.8/scripts/hcnmgr	2020-10-01 13:06:18.479509944 +0200
-@@ -1,4 +1,4 @@
--#! /bin/bash
-+#!/usr/bin/bash
- 
- # Copyright (c) 2020 International Business Machines
- #
-@@ -562,34 +562,7 @@ scanhcn() {
- # Main
- #
- 
--#All echo messages goes into $LOG_FILE
--exec &> >(tee -a $LOG_FILE)
--
--#Start debug log $LOG_FILE with date and time
--NOW=$(date +"%m-%d-%Y %T")
--echo "=======================$NOW============================"
--
--#Validate this tool is running on powerpc platform
--. "$PSERIES_PLATFORM"
--if [ "$platform" != "$PLATFORM_PSERIES_LPAR" ]; then
--	err $E_EPERM
--fi
--
--#Validate NMCLI packages is install to manage networking
--if ! nmcli --version >/dev/null 2>&1; then
--	err $E_ENETUNREACH
--fi
--
--#Validate bonding module is loaded
--if ! lsmod | grep -q bonding; then
--	hcnlog DEBUG "HCNMGR: Bonding module not loaded, load module ..."
--	if ! modprobe bonding; then
--		err $E_NOMODULE
--	fi
--fi
--
- HCNCMD=$(basename "$0")
--hcnlog DEBUG "$HCNCMD enter"
- 
- #getops for help and version
- while getopts "sVhd:" arg; do
-@@ -616,6 +589,34 @@ while getopts "sVhd:" arg; do
- 	esac
- done
- 
-+#All echo messages goes into $LOG_FILE
-+exec &> >(tee -a $LOG_FILE)
-+
-+hcnlog DEBUG "$HCNCMD enter"
-+
-+#Start debug log $LOG_FILE with date and time
-+NOW=$(date +"%m-%d-%Y %T")
-+echo "=======================$NOW============================"
-+
-+#Validate this tool is running on powerpc platform
-+. "$PSERIES_PLATFORM"
-+if [ "$platform" != "$PLATFORM_PSERIES_LPAR" ]; then
-+        err $E_EPERM
-+fi
-+
-+#Validate NMCLI packages is install to manage networking
-+if ! nmcli --version >/dev/null 2>&1; then
-+        err $E_ENETUNREACH
-+fi
-+
-+#Validate bonding module is loaded
-+if ! lsmod | grep -q bonding; then
-+        hcnlog DEBUG "HCNMGR: Bonding module not loaded, load module ..."
-+        if ! modprobe bonding; then
-+                err $E_NOMODULE
-+        fi
-+fi
-+
- #Log this scripts command line to syslog
- hcnlog INFO "$HCNCMD $*"
- 
 diff -up powerpc-utils-1.3.8/Makefile.am.me powerpc-utils-1.3.8/Makefile.am
 --- powerpc-utils-1.3.8/Makefile.am.me	2020-10-01 13:33:29.444024403 +0200
 +++ powerpc-utils-1.3.8/Makefile.am	2020-10-01 13:34:08.284854506 +0200
@@ -129,4 +50,3 @@ diff -up powerpc-utils-1.3.8/Makefile.am.me powerpc-utils-1.3.8/Makefile.am
  
  EXTRA_DIST += $(bin_SCRIPTS) $(sbin_SCRIPTS) $(man_MANS)
  
-diff -up powerpc-utils-1.3.8/Makefile.in.me powerpc-utils-1.3.8/Makefile.in
