@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.8
-Release: 4%{?dist}
+Release: 5%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
@@ -37,6 +37,7 @@ Patch9: 0002-sys_ident--skip-length-field-from-search.patch
 Patch10: powerpc-utils-1.3.8-f1ec5f04fdac3e87c3c85c2d85f79339d916e864.patch
 Patch11: powerpc-utils-1.3.8-4b2d10942e2d964ecc1fe58c9460c34993ff10be.patch
 Patch12: powerpc-utils-1.3.8-e51995667279164a6c8ce4c3ba0217fffda22d6d.patch
+Patch13: powerpc-utils-1.3.8-fix_boot-time_bonding_interface_cleanup_and_avoid_use_ifcfg.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -210,6 +211,9 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Wed Feb 03 2021 Than Ngo <than@redhat.com> - 1.3.8-5
+- Resolves: #1924150, Fix boot-time bonding interface cleanup and avoid use ifcfg
+
 * Mon Dec 21 2020 Than Ngo <than@redhat.com> - 1.3.8-4
 - Resolves: #1909526, additional patches to support Linux Hybrid Network Virtualization
 - Resolves: #1909135, move commands that dont depend on perl to core subpackage
