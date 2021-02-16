@@ -1,7 +1,7 @@
 Name: powerpc-utils
 Version: 1.3.6
-Release: 11%{?dist}
-Summary: Utilities for PowerPC platforms
+Release: 12%{?dist}
+Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
 License: GPLv2
@@ -63,7 +63,7 @@ Patch32: powerpc-utils-manpage-lparstat.patch
 Patch33: powerpc-utils-1.3.6-bz#1847604.patch
 
 %description
-Utilities for PowerPC platforms.
+PERL-based scripts for maintaining and servicing PowerPC systems.
 
 
 %package core
@@ -118,15 +118,23 @@ rm -rf $RPM_BUILD_ROOT/etc/init.d/ibmvscsis.sh $RPM_BUILD_ROOT/usr/sbin/vscsisad
 # nvsetenv is just a wrapper to nvram
 ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 
+# deprecated, use sosreport instead
+rm -f $RPM_BUILD_ROOT%{_sbindir}/snap $RPM_BUILD_ROOT%{_mandir}/man8/snap.8*
 
 %files
+# PERL-based scripts for maintaining and servicing PowerPC systems
 %doc README Changelog
+%{_sbindir}/hvcsadmin
+%{_sbindir}/rtas_dump
+%{_mandir}/man8/hvcsadmin.8*
+%{_mandir}/man8/rtas_dump.8*
 
+%files core
+%license COPYING
 %{_bindir}/amsstat
 %{_sbindir}/activate_firmware
 %{_sbindir}/bootlist
 %{_sbindir}/errinjct
-%{_sbindir}/hvcsadmin
 %{_sbindir}/lparstat
 %{_sbindir}/lsdevinfo
 %{_sbindir}/lsprop
@@ -137,7 +145,6 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_sbindir}/nvsetenv
 %{_sbindir}/ppc64_cpu
 %{_sbindir}/rtas_dbg
-%{_sbindir}/rtas_dump
 %{_sbindir}/rtas_event_decode
 %{_sbindir}/rtas_ibm_get_vpd
 %{_sbindir}/serv_config
@@ -146,17 +153,16 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_sbindir}/uesensor
 %{_sbindir}/update_flash
 %{_sbindir}/update_flash_nv
-
-# use sosreport from sos instead
-%exclude %{_sbindir}/snap
-%exclude %{_mandir}/man8/snap.8*
+%{_sbindir}/nvram
+%{_sbindir}/ofpathname
+%{_sbindir}/pseries_platform
+%{_sbindir}/drmgr
 
 %{_mandir}/man1/amsstat.1*
 %{_mandir}/man5/lparcfg.5*
 %{_mandir}/man8/activate_firmware.8*
 %{_mandir}/man8/bootlist.8*
 %{_mandir}/man8/errinjct.8*
-%{_mandir}/man8/hvcsadmin.8*
 %{_mandir}/man8/lparstat.8*
 %{_mandir}/man8/lsdevinfo.8*
 %{_mandir}/man8/lsprop.8*
@@ -167,7 +173,6 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man8/nvsetenv.8*
 %{_mandir}/man8/ppc64_cpu.8*
 %{_mandir}/man8/rtas_dbg.8*
-%{_mandir}/man8/rtas_dump.8*
 %{_mandir}/man8/rtas_event_decode.8*
 %{_mandir}/man8/rtas_ibm_get_vpd.8*
 %{_mandir}/man8/serv_config.8*
@@ -177,19 +182,14 @@ ln -s nvram.8.gz $RPM_BUILD_ROOT/%{_mandir}/man8/nvsetenv.8.gz
 %{_mandir}/man8/update_flash.8*
 %{_mandir}/man8/update_flash_nv.8*
 %{_mandir}/man8/pseries_platform.8*
-
-%files core
-%license COPYING
-
-%{_sbindir}/nvram
-%{_sbindir}/ofpathname
-%{_sbindir}/pseries_platform
-%{_sbindir}/drmgr
 %{_mandir}/man8/nvram.8*
 %{_mandir}/man8/ofpathname.8*
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Wed Jan 13 2021 Than Ngo <than@redhat.com> - 1.3.6-12
+- Resolves: #1915664, move commands that dont depend on perl to core subpackage
+
 * Wed Jun 24 2020 Than Ngo <than@redhat.com> - 1.3.6-11
 - Resolves: #1847604, ofpathname: failed to boot
 
