@@ -1,0 +1,11 @@
+diff -up powerpc-utils-1.3.8/Makefile.am.me powerpc-utils-1.3.8/Makefile.am
+--- powerpc-utils-1.3.8/Makefile.am.me	2021-05-31 15:24:26.031343026 +0200
++++ powerpc-utils-1.3.8/Makefile.am	2021-05-31 15:25:50.818195810 +0200
+@@ -182,7 +182,6 @@ noinst_HEADERS += \
+ 	src/drmgr/drcpu.h \
+ 	src/drmgr/dr.h \
+ 	src/drmgr/drmem.h \
+-	src/drmgr/numa.h \
+ 	src/drmgr/drpci.h \
+ 	src/drmgr/rtas_calls.h \
+ 	src/drmgr/ofdt.h \
