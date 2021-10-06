@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.8
-Release: 5%{?dist}
+Release: 7%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
@@ -20,6 +20,7 @@ BuildRequires: librtas-devel >= 1.4.0
 BuildRequires: libservicelog-devel >= 1.0.1-2
 BuildRequires: perl-generators
 BuildRequires: systemd
+BuildRequires: numactl-devel
 
 # rtas_dump explicit dependency
 Requires: perl(Data::Dumper)
@@ -37,7 +38,20 @@ Patch9: 0002-sys_ident--skip-length-field-from-search.patch
 Patch10: powerpc-utils-1.3.8-f1ec5f04fdac3e87c3c85c2d85f79339d916e864.patch
 Patch11: powerpc-utils-1.3.8-4b2d10942e2d964ecc1fe58c9460c34993ff10be.patch
 Patch12: powerpc-utils-1.3.8-e51995667279164a6c8ce4c3ba0217fffda22d6d.patch
-Patch13: powerpc-utils-1.3.8-fix_boot-time_bonding_interface_cleanup_and_avoid_use_ifcfg.patch
+Patch14: powerpc-utils-lpartstat_x_option-97269d301797e23b75d0c7a5cb63ce280783f615.patch
+Patch15: powerpc-utils-1.3.8-using-od.patch
+Patch16: powerpc-utils-1.3.8-0b59d4a372aa266caa75f3b6a253b8f5aeaf3802.patch
+Patch17: powerpc-utils-1.3.8-d9bcb21179ccfea122f326aca4690afe0f7de0c6.patch
+Patch18: powerpc-utils-1.3.8-e25d71be411b610e5e889f8efaaf04b38c2d9ecb.patch
+Patch19: powerpc-utils-1.3.8-1cb8bd89d6386c60e75c47d4a4452d3f130d5138.patch
+Patch20: powerpc-utils-1.3.8-366e17553ed647613668678c2d301d369038f41b.patch
+Patch21: 0001-drmgr-don-t-open-sysfs-file-for-each-command.patch
+Patch22: 0002-drmgr-read-the-CPU-NUMA-topology.patch
+Patch23: 0003-drmgr-introduce-NUMA-based-LMB-removal.patch
+Patch24: 0001-drmgr-fix-remove-by-index-operation.patch
+Patch25: powerpc-utils-1.3.8-numa-header.patch
+# https://github.com/ibm-power-utilities/powerpc-utils/pull/66
+Patch26: powerpc-1.3.8-1b8437319660ed7c69b84ea81032458e615ff3c6.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -50,20 +64,13 @@ Requires(preun): systemd
 Requires(postun): systemd
 Requires: kmod
 Requires: which
-Requires: /usr/bin/awk
-Requires: /usr/bin/basename
-Requires: /usr/bin/bc
-Requires: /usr/bin/cat
-Requires: /usr/bin/cut
-Requires: /usr/bin/echo
-Requires: /usr/bin/find
-Requires: /bin/grep
-Requires: /usr/bin/head
-Requires: /usr/bin/ls
-Requires: /usr/bin/sed
-Requires: /usr/bin/tr
-Requires: /usr/bin/udevadm
-
+Requires: gawk
+Requires: bc
+Requires: findutils
+Requires: grep
+Requires: sed
+Requires: systemd-udev
+Requires: coreutils
 
 %description core
 Core utilities for maintaining and servicing PowerPC systems.
@@ -211,6 +218,16 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Fri Jul 16 2021 Than Ngo <than@redhat.com> - 1.3.8-7
+- Related: #1938420, Fix checking HCNID array size at boot time
+
+* Thu Apr 01 2021 Than Ngo <than@redhat.com> - 1.3.8-6
+- Resolves: #1935658, New lparstat -x option to report the security flavor
+- Resolves: #1953818, Use od instead xxd
+- Resolves: #1938420, rebase patch fix_boot-time_bonding_interface_cleanup_and_avoid_use_ifcfg 
+- Resolves: #1940358, ppc64_cpu --help does not list --version as an option 
+- Resolves: #1951068, take care of NUMA topology when removing memory (DLPAR)
+
 * Wed Feb 03 2021 Than Ngo <than@redhat.com> - 1.3.8-5
 - Resolves: #1924150, Fix boot-time bonding interface cleanup and avoid use ifcfg
 
