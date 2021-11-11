@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.8
-Release: 7%{?dist}
+Release: 9%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
@@ -52,6 +52,8 @@ Patch24: 0001-drmgr-fix-remove-by-index-operation.patch
 Patch25: powerpc-utils-1.3.8-numa-header.patch
 # https://github.com/ibm-power-utilities/powerpc-utils/pull/66
 Patch26: powerpc-1.3.8-1b8437319660ed7c69b84ea81032458e615ff3c6.patch
+# lsdevinfo: optimize criteria filtering
+Patch27: powerpc-utils-1.3.8-4c6dc50d8de1a8b171675ee6b742c9f0250c28a1.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -218,6 +220,12 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/drmgr.8*
 
 %changelog
+* Mon Oct 18 2021 Than Ngo <than@redhat.com> - 1.3.8-9
+- Rebuilt
+
+* Mon Oct 11 2021 Than Ngo <than@redhat.com> - 1.3.8-8
+- lsdevinfo: optimize criteria filtering
+
 * Fri Jul 16 2021 Than Ngo <than@redhat.com> - 1.3.8-7
 - Related: #1938420, Fix checking HCNID array size at boot time
 
