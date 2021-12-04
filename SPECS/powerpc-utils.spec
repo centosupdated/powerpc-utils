@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.8
-Release: 9%{?dist}
+Release: 10%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
@@ -54,6 +54,7 @@ Patch25: powerpc-utils-1.3.8-numa-header.patch
 Patch26: powerpc-1.3.8-1b8437319660ed7c69b84ea81032458e615ff3c6.patch
 # lsdevinfo: optimize criteria filtering
 Patch27: powerpc-utils-1.3.8-4c6dc50d8de1a8b171675ee6b742c9f0250c28a1.patch
+Patch28: powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -220,10 +221,13 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/drmgr.8*
 
 %changelog
-* Mon Oct 18 2021 Than Ngo <than@redhat.com> - 1.3.8-9
-- Rebuilt
+* Thu Dec 02 2021 Than Ngo <than@redhat.com> - 1.3.8-10
+- Related: #2022225, increase release
 
-* Mon Oct 11 2021 Than Ngo <than@redhat.com> - 1.3.8-8
+* Thu Nov 11 2021 Than Ngo <than@redhat.com> - 1.3.8-9
+- Resolves: #2022225, enable support vnic as backend for HNV interfaces 
+
+* Thu Oct 07 2021 Than Ngo <than@redhat.com> - 1.3.8-8
 - lsdevinfo: optimize criteria filtering
 
 * Fri Jul 16 2021 Than Ngo <than@redhat.com> - 1.3.8-7
