@@ -1,6 +1,6 @@
 Name:           powerpc-utils
 Version:        1.3.9
-Release:        2%{?dist}
+Release:        4%{?dist}
 Summary:        PERL-based scripts for maintaining and servicing PowerPC systems
 
 License:        GPLv2
@@ -31,7 +31,10 @@ Patch3:         powerpc-utils-1.3.5-pseries_platform-man.patch
 Patch4:         powerpc-utils-1.3.5-update_flash_nv.patch
 Patch5:         powerpc-utils-1.3.8-install-man.patch
 Patch7:         powerpc-utils-1.3.8-hcnmgr.patch
-
+# enable support for vnic as backup device
+Patch8:         powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
+# fixed hexdump format
+Patch9:         powerpc-utils-1.3.9-fix-hexdump-format.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -132,7 +135,7 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %files core
 %license COPYING
 %dir /var/lib/powerpc-utils
-/var/lib/powerpc-utils/smt.state
+%ghost %config(missingok,noreplace) /var/lib/powerpc-utils/smt.state
 %{_unitdir}/smtstate.service
 %{_unitdir}/smt_off.service
 %{_unitdir}/hcn-init.service
@@ -207,6 +210,14 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 
 
 %changelog
+* Thu Nov 11 2021 Than Ngo <than@redhat.com> - 1.3.9-4
+- enable support vnic as backend for HNV interface
+- fixed hexdump format
+  Resolves: #2022235
+
+* Wed Oct 20 2021 Than Ngo <than@redhat.com> - 1.3.9-3
+- Resolves: #2014916, marked smt.state as %%ghost
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 1.3.9-2
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
