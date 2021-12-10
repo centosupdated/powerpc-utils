@@ -1,6 +1,6 @@
 Name: powerpc-utils
-Version: 1.3.8
-Release: 10%{?dist}
+Version: 1.3.9
+Release: 1%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
@@ -27,34 +27,15 @@ Requires: perl(Data::Dumper)
 Requires: %{name}-core = %{version}-%{release}
 
 Patch1: powerpc-utils-1.3.8-man.patch
-Patch2: powerpc-utils-1.3.8-makefile.patch
+Patch2: powerpc-utils-1.3.9-makefile.patch
 Patch3: powerpc-utils-1.3.5-pseries_platform-man.patch
 Patch4: powerpc-utils-1.3.5-update_flash_nv.patch
 Patch5: powerpc-utils-1.3.8-install-man.patch
-Patch6: powerpc-utils-manpage-lparstat.patch
 Patch7: powerpc-utils-1.3.8-hcnmgr.patch
-Patch8: 0001-ofpathname-Use-NVMe-controller-physical-nsid.patch
-Patch9: 0002-sys_ident--skip-length-field-from-search.patch
-Patch10: powerpc-utils-1.3.8-f1ec5f04fdac3e87c3c85c2d85f79339d916e864.patch
-Patch11: powerpc-utils-1.3.8-4b2d10942e2d964ecc1fe58c9460c34993ff10be.patch
-Patch12: powerpc-utils-1.3.8-e51995667279164a6c8ce4c3ba0217fffda22d6d.patch
-Patch14: powerpc-utils-lpartstat_x_option-97269d301797e23b75d0c7a5cb63ce280783f615.patch
-Patch15: powerpc-utils-1.3.8-using-od.patch
-Patch16: powerpc-utils-1.3.8-0b59d4a372aa266caa75f3b6a253b8f5aeaf3802.patch
-Patch17: powerpc-utils-1.3.8-d9bcb21179ccfea122f326aca4690afe0f7de0c6.patch
-Patch18: powerpc-utils-1.3.8-e25d71be411b610e5e889f8efaaf04b38c2d9ecb.patch
-Patch19: powerpc-utils-1.3.8-1cb8bd89d6386c60e75c47d4a4452d3f130d5138.patch
-Patch20: powerpc-utils-1.3.8-366e17553ed647613668678c2d301d369038f41b.patch
-Patch21: 0001-drmgr-don-t-open-sysfs-file-for-each-command.patch
-Patch22: 0002-drmgr-read-the-CPU-NUMA-topology.patch
-Patch23: 0003-drmgr-introduce-NUMA-based-LMB-removal.patch
-Patch24: 0001-drmgr-fix-remove-by-index-operation.patch
-Patch25: powerpc-utils-1.3.8-numa-header.patch
-# https://github.com/ibm-power-utilities/powerpc-utils/pull/66
-Patch26: powerpc-1.3.8-1b8437319660ed7c69b84ea81032458e615ff3c6.patch
-# lsdevinfo: optimize criteria filtering
-Patch27: powerpc-utils-1.3.8-4c6dc50d8de1a8b171675ee6b742c9f0250c28a1.patch
-Patch28: powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
+# enable support for vnic as backup device
+Patch8: powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
+# fixed hexdump format
+Patch9: powerpc-utils-1.3.9-fix-hexdump-format.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -117,26 +98,20 @@ ln -s serv_config.8 %{buildroot}%{_mandir}/man8/uspchrp.8
 rm -f $RPM_BUILD_ROOT%{_sbindir}/snap $RPM_BUILD_ROOT%{_mandir}/man8/snap.8*
 
 %post core
-systemctl daemon-reload >/dev/null 2>&1 || :
-systemctl start hcn-init.service >/dev/null 2>&1 || :
-systemctl enable hcn-init.service >/dev/null 2>&1 || :
+%systemd_post hcn-init.service
 # update the smt.state file with current SMT
 /usr/sbin/smtstate --save >/dev/null 2>&1 || :
 
-
 %preun core
-svc=$(systemctl list-units -la | grep -Fq smtstate.service; echo $?)
-if [ "$svc" = "0" ]; then
-    systemctl stop smtstate.service >/dev/null 2>&1 || :
-    systemctl disable smtstate.service >/dev/null 2>&1 || :
-fi
-if systemctl is-enabled hcn-init.service |grep -q "enabled"; then
-    systemctl stop hcn-init.service >/dev/null 2>&1 || :
-    systemctl disable hcn-init.service >/dev/null 2>&1 || :
-fi
+%systemd_preun smtstate.service
+%systemd_preun hcn-init.service
 
 %postun core
-systemctl daemon-reload >/dev/null 2>&1 || :
+%systemd_postun_with_restart smtstate.service
+%systemd_postun_with_restart hcn-init.service
+
+%posttrans core
+systemctl enable hcn-init.service >/dev/null 2>&1 || :
 
 %files
 # PERL-based scripts for maintaining and servicing PowerPC systems
@@ -149,7 +124,7 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %files core
 %license COPYING
 %dir /var/lib/powerpc-utils
-/var/lib/powerpc-utils/smt.state
+%ghost %config(missingok,noreplace) /var/lib/powerpc-utils/smt.state
 %{_unitdir}/smtstate.service
 %{_unitdir}/smt_off.service
 %{_unitdir}/hcn-init.service
@@ -188,6 +163,7 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_sbindir}/ofpathname
 %{_sbindir}/pseries_platform
 %{_sbindir}/drmgr
+%{_sbindir}/lparnumascore
 %{_mandir}/man1/amsstat.1*
 %{_mandir}/man5/lparcfg.5*
 %{_mandir}/man8/activate_firmware.8*
@@ -219,8 +195,12 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 %{_mandir}/man8/nvram.8*
 %{_mandir}/man8/ofpathname.8*
 %{_mandir}/man8/drmgr.8*
+%{_mandir}/man8/lparnumascore.8*
 
 %changelog
+* Thu Dec 09 2021 Than Ngo <than@redhat.com> - 1.3.9-1
+- Resolves: #2028690, rebase to 1.3.9
+
 * Thu Dec 02 2021 Than Ngo <than@redhat.com> - 1.3.8-10
 - Related: #2022225, increase release
 
