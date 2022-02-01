@@ -1,6 +1,6 @@
 Name:           powerpc-utils
 Version:        1.3.9
-Release:        5%{?dist}
+Release:        6%{?dist}
 Summary:        PERL-based scripts for maintaining and servicing PowerPC systems
 
 License:        GPLv2
@@ -35,6 +35,7 @@ Patch7:         powerpc-utils-1.3.8-hcnmgr.patch
 Patch8:         powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
 # fixed hexdump format
 Patch9:         powerpc-utils-1.3.9-fix-hexdump-format.patch
+Patch10:        powerpc-utils-1.3.9-sanitize-devspec-output.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -204,6 +205,9 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 
 
 %changelog
+* Fri Jan 14 2022 Than Ngo <than@redhat.com> - 1.3.9-6
+- Resolves: #2039201, santize devspec output of a newline if one is present
+
 * Tue Dec 07 2021 Than Ngo <than@redhat.com> - 1.3.9-5
 - Resolves: #2024038 - HNV interface fails to configure when added in lpar shutdown state
 
