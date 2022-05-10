@@ -1,0 +1,19 @@
+diff -up powerpc-utils-1.3.9/Makefile.am.me powerpc-utils-1.3.9/Makefile.am
+--- powerpc-utils-1.3.9/Makefile.am.me	2021-07-19 12:30:46.169839551 +0200
++++ powerpc-utils-1.3.9/Makefile.am	2021-07-19 12:33:10.336034675 +0200
+@@ -48,7 +48,14 @@ man_MANS = \
+ 	man/vcpustat.8 \
+ 	man/rtas_dbg.8 \
+ 	man/drmgr.8 \
+-	man/lparnumascore.8
++	man/lparnumascore.8 \
++	man/lsdevinfo.8 \
++	man/rtas_event_decode.8 \
++	man/ls-vdev.8 \
++	man/lsprop.8 \
++	man/ls-veth.8 \
++	man/nvsetenv.8 \
++	man/ls-vscsi.8
+ 
+ EXTRA_DIST += $(bin_SCRIPTS) $(sbin_SCRIPTS) $(man_MANS)
+ 
