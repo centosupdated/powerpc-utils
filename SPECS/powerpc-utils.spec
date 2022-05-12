@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.9
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
@@ -36,6 +36,7 @@ Patch7: powerpc-utils-1.3.8-hcnmgr.patch
 Patch8: powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
 # fixed hexdump format
 Patch9: powerpc-utils-1.3.9-fix-hexdump-format.patch
+Patch10: powerpc-utils-1.3.9-Fix-NM-HNV-setting-primary-slave.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -198,6 +199,9 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 %{_mandir}/man8/lparnumascore.8*
 
 %changelog
+* Mon Apr 25 2022 Than Ngo <than@redhat.com> - 1.3.9-2
+- Resolves: #2078537, hcnmgr: Fix NM HNV setting primary slave 
+
 * Thu Dec 09 2021 Than Ngo <than@redhat.com> - 1.3.9-1
 - Resolves: #2028690, rebase to 1.3.9
 
