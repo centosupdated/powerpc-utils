@@ -1,6 +1,6 @@
 Name:           powerpc-utils
 Version:        1.3.9
-Release:        7%{?dist}
+Release:        8%{?dist}
 Summary:        PERL-based scripts for maintaining and servicing PowerPC systems
 
 License:        GPLv2
@@ -40,6 +40,7 @@ Patch10:        powerpc-utils-1.3.9-sanitize-devspec-output.patch
 Patch11:        powerpc-utils-1.3.9-bootlist-fix-nvme-support-in-ANA-mode.patch
 Patch12:        powerpc-utils-c44313686e69123c00406727ea44e52873a1e2c4.patch
 Patch13:        powerpc-utils-d512169a87cc146bcd3844f266abef903d8d3c54.patch
+Patch14:        powerpc-utils-1.3.9-Fix-NM-HNV-setting-primary-slave.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -209,6 +210,9 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 
 
 %changelog
+* Tue Apr 26 2022 Than Ngo <than@redhat.com> - 1.3.9-8
+- Resolves: #2078532, hcnmgr: Fix NM HNV setting primary slave
+
 * Thu Mar 17 2022 Than Ngo <than@redhat.com> - 1.3.9-7
 - fix invalid hex number message
 - ofpathname: Fix nvme support in ANA mode
