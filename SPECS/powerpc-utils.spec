@@ -1,12 +1,14 @@
 Name:           powerpc-utils
-Version:        1.3.9
-Release:        7%{?dist}
+Version:        1.3.10
+Release:        2%{?dist}
 Summary:        PERL-based scripts for maintaining and servicing PowerPC systems
 
 License:        GPLv2
 URL:            https://github.com/ibm-power-utilities/powerpc-utils
 Source0:        https://github.com/ibm-power-utilities/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 Source1:        nvsetenv
+Patch0:         powerpc-utils-1.3.10-manpages.patch
+Patch1:         powerpc-utils-1.3.10-distro.patch
 
 ExclusiveArch:  ppc %{power64}
 
@@ -24,22 +26,6 @@ BuildRequires:  numactl-devel
 # rtas_dump explicit dependency
 Requires:       perl(Data::Dumper)
 Requires:       %{name}-core = %{version}-%{release}
-
-Patch1:         powerpc-utils-1.3.8-man.patch
-Patch2:         powerpc-utils-1.3.9-makefile.patch
-Patch3:         powerpc-utils-1.3.5-pseries_platform-man.patch
-Patch4:         powerpc-utils-1.3.5-update_flash_nv.patch
-Patch5:         powerpc-utils-1.3.8-install-man.patch
-Patch7:         powerpc-utils-1.3.8-hcnmgr.patch
-# enable support for vnic as backup device
-Patch8:         powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
-# fixed hexdump format
-Patch9:         powerpc-utils-1.3.9-fix-hexdump-format.patch
-Patch10:        powerpc-utils-1.3.9-sanitize-devspec-output.patch
-# bootlist fix
-Patch11:        powerpc-utils-1.3.9-bootlist-fix-nvme-support-in-ANA-mode.patch
-Patch12:        powerpc-utils-c44313686e69123c00406727ea44e52873a1e2c4.patch
-Patch13:        powerpc-utils-d512169a87cc146bcd3844f266abef903d8d3c54.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -133,8 +119,8 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 
 %files core
 %license COPYING
-%dir /var/lib/powerpc-utils
-%ghost %config(missingok,noreplace) /var/lib/powerpc-utils/smt.state
+%dir %{_localstatedir}/lib/powerpc-utils
+%config(noreplace) %{_localstatedir}/lib/powerpc-utils/smt.state
 %{_unitdir}/smtstate.service
 %{_unitdir}/smt_off.service
 %{_unitdir}/hcn-init.service
@@ -209,10 +195,15 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 
 
 %changelog
-* Thu Mar 17 2022 Than Ngo <than@redhat.com> - 1.3.9-7
-- fix invalid hex number message
-- ofpathname: Fix nvme support in ANA mode
-  Resolves: #2017652
+* Mon Jun 06 2022 Than Ngo <than@redhat.com> - 1.3.10-2
+- Related: #2089106, install smt.state as config file 
+
+* Mon Jun 06 2022 Than Ngo <than@redhat.com> - 1.3.10-1
+- Resolves: #1920964, P10 Power Mode Reporting
+- Resolves: #2050893, Linux Hybrid Network Virtualizatio
+- Resolves: #2065169, bootloader fails to update boot order after OS install
+- Resolves: #2071862, Fix NM HNV setting primary slave
+- Resolves: #2089106, smtstate --save command failed
 
 * Fri Jan 14 2022 Than Ngo <than@redhat.com> - 1.3.9-6
 - Resolves: #2039201, santize devspec output of a newline if one is present
