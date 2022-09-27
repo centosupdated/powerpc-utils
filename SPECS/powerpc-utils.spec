@@ -1,5 +1,5 @@
 Name: powerpc-utils
-Version: 1.3.9
+Version: 1.3.10
 Release: 1%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
@@ -8,6 +8,8 @@ License: GPLv2
 URL: https://github.com/ibm-power-utilities/powerpc-utils
 Source0: https://github.com/ibm-power-utilities/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 Source1: nvsetenv
+Patch0:         powerpc-utils-1.3.10-manpages.patch
+Patch1:         powerpc-utils-1.3.10-distro.patch
 
 ExclusiveArch: ppc %{power64}
 
@@ -25,17 +27,6 @@ BuildRequires: numactl-devel
 # rtas_dump explicit dependency
 Requires: perl(Data::Dumper)
 Requires: %{name}-core = %{version}-%{release}
-
-Patch1: powerpc-utils-1.3.8-man.patch
-Patch2: powerpc-utils-1.3.9-makefile.patch
-Patch3: powerpc-utils-1.3.5-pseries_platform-man.patch
-Patch4: powerpc-utils-1.3.5-update_flash_nv.patch
-Patch5: powerpc-utils-1.3.8-install-man.patch
-Patch7: powerpc-utils-1.3.8-hcnmgr.patch
-# enable support for vnic as backup device
-Patch8: powerpc-utils-support-vnic-as-backup-device-for-HNV.patch
-# fixed hexdump format
-Patch9: powerpc-utils-1.3.9-fix-hexdump-format.patch
 
 %description
 PERL-based scripts for maintaining and servicing PowerPC systems.
@@ -123,8 +114,8 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 
 %files core
 %license COPYING
-%dir /var/lib/powerpc-utils
-%ghost %config(missingok,noreplace) /var/lib/powerpc-utils/smt.state
+%dir %{_localstatedir}/lib/powerpc-utils
+%config(noreplace) %{_localstatedir}/lib/powerpc-utils/smt.state
 %{_unitdir}/smtstate.service
 %{_unitdir}/smt_off.service
 %{_unitdir}/hcn-init.service
@@ -198,6 +189,15 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 %{_mandir}/man8/lparnumascore.8*
 
 %changelog
+* Mon Jun 06 2022 Than Ngo <than@redhat.com> - 1.3.10-1
+- Resolves: #2051330, Linux Hybrid Network Virtualization update
+- Resolves: #2083469, smtstate --save command failed 
+
+* Fri May 13 2022 Than Ngo <than@redhat.com> - 1.3.9-3
+- Resolves: #2059459, add new DRC type description strings for latest PCIe slot types 
+- Resolves: #2078514, Fix NM HNV setting primary slave
+- Resolves: #2083469, smtstate test failed as smtstate --save command failed
+
 * Thu Dec 09 2021 Than Ngo <than@redhat.com> - 1.3.9-1
 - Resolves: #2028690, rebase to 1.3.9
 
