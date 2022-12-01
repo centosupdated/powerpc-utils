@@ -1,6 +1,6 @@
 Name: powerpc-utils
 Version: 1.3.10
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: PERL-based scripts for maintaining and servicing PowerPC systems
 
 Group: System Environment/Base
@@ -12,6 +12,7 @@ Patch1: powerpc-utils-1.3.10-distro.patch
 # bz#2121470, Fix lsslot -c mem output when using 4GB LMB size
 Patch3: powerpc-utils-b1b9e7-LMB_size_4GB.patch
 Patch4: powerpc-utils-e1f1de-lmb_address_in_hexadecimal.patch
+Patch5: powerpc-utils-fix_setting_primary_slave_across_reboots.patch
 
 ExclusiveArch: ppc %{power64}
 
@@ -190,6 +191,9 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 %{_mandir}/man8/lparnumascore.8*
 
 %changelog
+* Mon Nov 28 2022 Than Ngo <than@redhat.com> - 1.3.10-3
+- Resolves: #2148878, HNV bond fails to come up with sriov interface as active slave
+
 * Fri Oct 21 2022 Than Ngo <than@redhat.com> - 1.3.10-2
 - Resolves: #2121481, Fix lsslot -c mem output when using 4GB LMB size
 
