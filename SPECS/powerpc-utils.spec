@@ -1,14 +1,23 @@
 Name:           powerpc-utils
 Version:        1.3.10
-Release:        2%{?dist}
+Release:        5%{?dist}
 Summary:        PERL-based scripts for maintaining and servicing PowerPC systems
 
 License:        GPLv2
 URL:            https://github.com/ibm-power-utilities/powerpc-utils
 Source0:        https://github.com/ibm-power-utilities/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
-Source1:        nvsetenv
+Source1:        nx-gzip.udev
 Patch0:         powerpc-utils-1.3.10-manpages.patch
 Patch1:         powerpc-utils-1.3.10-distro.patch
+# bz#2121470, Fix lsslot -c mem output when using 4GB LMB size
+Patch3:         powerpc-utils-b1b9e7-LMB_size_4GB.patch
+Patch4:         powerpc-utils-e1f1de-lmb_address_in_hexadecimal.patch
+# bz#2110129, Add NVMf-FC boot support for Power - powerpc-utils
+Patch5:         powerpc-utils-c01580-add_NVMf-FC_boot_support_part1.patch
+Patch6:         powerpc-utils-2fbd7c-add_NVMf-FC_boot_support_part2.patch
+Patch7:         powerpc-utils-git3847a1-support_multiple_dev_paths_for_a_nvmf_boot_device.patch
+Patch8:         powerpc-utils-git04e5c9-handle_nsid_as_hex.patch
+Patch9:         powerpc-utils-fix_setting_primary_slave_across_reboots.patch
 
 ExclusiveArch:  ppc %{power64}
 
@@ -69,7 +78,6 @@ make %{?_smp_mflags}
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT FILES= RCSCRIPTS=
-install -p -m 755 %{SOURCE1} $RPM_BUILD_ROOT%{_sbindir}/nvsetenv
 
 #define pkgdocdir {_datadir}/doc/{name}-{version}
 %{!?_pkgdocdir: %global _pkgdocdir %{_docdir}/%{name}-%{version}}
@@ -79,6 +87,9 @@ mkdir -p $RPM_BUILD_ROOT%{_pkgdocdir}
 install $RPM_BUILD_ROOT/usr/share/doc/packages/powerpc-utils/* -t $RPM_BUILD_ROOT%{_pkgdocdir}
 rm -rf $RPM_BUILD_ROOT/usr/share/doc/packages/powerpc-utils
 rm -f $RPM_BUILD_ROOT%{_pkgdocdir}/COPYING
+
+# install udev rule for the nx-gzip accelerator
+install -pDm 644  %{SOURCE1}  %{buildroot}%{_udevrulesdir}/90-nx-gzip.rules
 
 # remove init script and perl script. They are deprecated
 rm -rf $RPM_BUILD_ROOT/etc/init.d/ibmvscsis.sh $RPM_BUILD_ROOT/usr/sbin/vscsisadmin
@@ -160,6 +171,7 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 %{_sbindir}/pseries_platform
 %{_sbindir}/drmgr
 %{_sbindir}/lparnumascore
+%{_udevrulesdir}/90-nx-gzip.rules
 %{_mandir}/man1/amsstat.1*
 %{_mandir}/man5/lparcfg.5*
 %{_mandir}/man8/activate_firmware.8*
@@ -195,6 +207,18 @@ systemctl enable hcn-init.service >/dev/null 2>&1 || :
 
 
 %changelog
+* Mon Dec 12 2022 Than Ngo <than@redhat.com> - 1.3.10-5
+- Resolves: #2125152, HNV bond fails to come up with sriov interface as active slave
+
+* Thu Dec 08 2022 Than Ngo <than@redhat.com> - 1.3.10-4
+- Resolves: #2150698, handle nsid of nvmf device as hexadecimal number
+- Resolves: #2150697, setup multiple device path for a nvmf boot device
+
+* Thu Nov 03 2022 Than Ngo <than@redhat.com> - 1.3.10-3
+- Resolves: #2111991, Add udev rule for the nx-gzip in to the core subpackage
+- Resolves: #2121470, Fix lsslot -c mem output when using 4GB LMB size
+- Resolves: #2110129, Add NVMf-FC boot support for Power
+
 * Mon Jun 06 2022 Than Ngo <than@redhat.com> - 1.3.10-2
 - Related: #2089106, install smt.state as config file 
 
